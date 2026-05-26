@@ -1,0 +1,283 @@
+/* Replace English sprite navigation with Persian text labels */
+
+/* Classic header sprites stay visible; warcry-modern / rtl.css handle layout */
+body:not(.warcry-modern).locale-fa #header .holder,
+body:not(.warcry-modern)[lang="fa"] #header .holder,
+body:not(.warcry-modern)[dir="rtl"] #header .holder {
+	background-image: none !important;
+	background-color: transparent !important;
+}
+
+body:not(.warcry-modern).locale-fa #header .top-navigation li a,
+body:not(.warcry-modern).locale-fa #header .top-navigation li#support,
+body:not(.warcry-modern)[lang="fa"] #header .top-navigation li a,
+body:not(.warcry-modern)[lang="fa"] #header .top-navigation li#support,
+body:not(.warcry-modern)[dir="rtl"] #header .top-navigation li a,
+body:not(.warcry-modern)[dir="rtl"] #header .top-navigation li#support {
+	background-image: none !important;
+}
+
+/* Hide sprite layers only — keep normal list/float layout from style.css + rtl.css */
+html.locale-fa #header .top-navigation li a > p,
+html.locale-fa #header .top-navigation li > p:not(#arrow),
+html.locale-fa #header .top-navigation li#support > p:first-of-type,
+html[lang="fa"] #header .top-navigation li a > p,
+html[lang="fa"] #header .top-navigation li > p:not(#arrow),
+html[lang="fa"] #header .top-navigation li#support > p:first-of-type,
+html[dir="rtl"] #header .top-navigation li a > p,
+html[dir="rtl"] #header .top-navigation li > p:not(#arrow),
+html[dir="rtl"] #header .top-navigation li#support > p:first-of-type {
+	display: none !important;
+}
+
+html.locale-fa #header .top-navigation .nav-text,
+html[lang="fa"] #header .top-navigation .nav-text,
+html[dir="rtl"] #header .top-navigation .nav-text {
+	display: inline-block !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	position: static !important;
+	width: auto !important;
+	height: auto !important;
+	line-height: 76px;
+	color: #c8c4bc;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+	font-size: 14px;
+	font-weight: bold;
+	text-transform: none;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+	background: none !important;
+	white-space: nowrap;
+}
+
+html.locale-fa #header .top-navigation li a:hover .nav-text,
+html.locale-fa #header .top-navigation li#support:hover .nav-text,
+html[lang="fa"] #header .top-navigation li a:hover .nav-text,
+html[lang="fa"] #header .top-navigation li#support:hover .nav-text,
+html[dir="rtl"] #header .top-navigation li a:hover .nav-text,
+html[dir="rtl"] #header .top-navigation li#support:hover .nav-text {
+	color: #e9ac35;
+}
+
+html.locale-fa #header .top-navigation li#support .nav-text {
+	line-height: 76px;
+	cursor: pointer;
+}
+
+/* Login / register — industrial bar (classic theme, Persian RTL) */
+html.locale-fa ul.not-logged-menu li a > span:not(.btn-text),
+html.locale-fa ul.not-logged-menu li a > p,
+html[lang="fa"] ul.not-logged-menu li a > span:not(.btn-text),
+html[lang="fa"] ul.not-logged-menu li a > p,
+html[dir="rtl"] ul.not-logged-menu li a > span:not(.btn-text),
+html[dir="rtl"] ul.not-logged-menu li a > p {
+	display: none !important;
+}
+
+html.locale-fa ul.not-logged-menu,
+html[lang="fa"] ul.not-logged-menu,
+html[dir="rtl"] ul.not-logged-menu {
+	display: flex;
+	flex-direction: row;
+	direction: rtl;
+	gap: 0;
+	background: linear-gradient(180deg, #1c1b19 0%, #121110 100%);
+	border: 1px solid #2a2826;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+html.locale-fa ul.not-logged-menu li a,
+html[lang="fa"] ul.not-logged-menu li a,
+html[dir="rtl"] ul.not-logged-menu li a {
+	display: flex !important;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 10px 14px;
+	width: auto !important;
+	min-width: 0;
+	height: 54px !important;
+	padding: 0 16px 0 18px !important;
+	background-image: none !important;
+	border-radius: 0 !important;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.18),
+		inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+		0 2px 4px rgba(0, 0, 0, 0.35);
+	border: 1px solid rgba(0, 0, 0, 0.55) !important;
+	position: relative;
+}
+
+html.locale-fa ul.not-logged-menu li.login-home a,
+html[lang="fa"] ul.not-logged-menu li.login-home a,
+html[dir="rtl"] ul.not-logged-menu li.login-home a {
+	color: #e8ecef !important;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 40%),
+		linear-gradient(180deg, #6d7d8f 0%, #4f5d6c 45%, #3a4552 100%) !important;
+	clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+	padding-right: 22px !important;
+	border-left: none !important;
+	z-index: 2;
+}
+
+html.locale-fa ul.not-logged-menu li.register-home a,
+html[lang="fa"] ul.not-logged-menu li.register-home a,
+html[dir="rtl"] ul.not-logged-menu li.register-home a {
+	color: #f5e8d8 !important;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 40%),
+		linear-gradient(180deg, #c47a3e 0%, #9a5528 48%, #7a421e 100%) !important;
+	border-right: 1px solid rgba(0, 0, 0, 0.55) !important;
+	border-left: none !important;
+	z-index: 1;
+}
+
+html.locale-fa ul.not-logged-menu li a .btn-text,
+html[lang="fa"] ul.not-logged-menu li a .btn-text,
+html[dir="rtl"] ul.not-logged-menu li a .btn-text {
+	display: block !important;
+	flex: 0 0 auto;
+	color: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.2;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+html.locale-fa ul.not-logged-menu li a .btn-sub,
+html[lang="fa"] ul.not-logged-menu li a .btn-sub,
+html[dir="rtl"] ul.not-logged-menu li a .btn-sub {
+	display: block;
+	flex: 1 1 auto;
+	font-size: 10px;
+	font-weight: 500;
+	line-height: 1.35;
+	opacity: 0.92;
+	max-width: 200px;
+	white-space: normal;
+	text-align: left;
+}
+
+html.locale-fa ul.not-logged-menu li.login-home a .btn-sub,
+html[lang="fa"] ul.not-logged-menu li.login-home a .btn-sub,
+html[dir="rtl"] ul.not-logged-menu li.login-home a .btn-sub {
+	color: #b8c4ce;
+}
+
+html.locale-fa ul.not-logged-menu li.register-home a .btn-sub,
+html[lang="fa"] ul.not-logged-menu li.register-home a .btn-sub,
+html[dir="rtl"] ul.not-logged-menu li.register-home a .btn-sub {
+	color: #ffe9c8;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+	opacity: 1;
+	font-weight: 600;
+}
+
+/* Account menu buttons */
+html.locale-fa .logged_in_bar .acc-menu li a span.sprite,
+html.locale-fa .logged_in_bar .acc-menu li a > p,
+html[lang="fa"] .logged_in_bar .acc-menu li a span.sprite,
+html[lang="fa"] .logged_in_bar .acc-menu li a > p,
+html[dir="rtl"] .logged_in_bar .acc-menu li a span.sprite,
+html[dir="rtl"] .logged_in_bar .acc-menu li a > p {
+	display: none !important;
+}
+
+html.locale-fa .logged_in_bar .acc-menu li a,
+html[lang="fa"] .logged_in_bar .acc-menu li a,
+html[dir="rtl"] .logged_in_bar .acc-menu li a {
+	width: auto !important;
+	min-width: 56px;
+	height: 42px !important;
+	padding: 0 8px;
+	background-image: none !important;
+	background: linear-gradient(180deg, #3d3b38 0%, #2b2a28 100%) !important;
+	border-radius: 4px;
+	border: 1px solid #4a4743;
+}
+
+html.locale-fa .logged_in_bar .acc-menu li a .menu-label,
+html[lang="fa"] .logged_in_bar .acc-menu li a .menu-label,
+html[dir="rtl"] .logged_in_bar .acc-menu li a .menu-label {
+	display: inline-block !important;
+	visibility: visible !important;
+	opacity: 1 !important;
+	width: auto !important;
+	height: auto !important;
+	line-height: 42px;
+	color: #e0ddd6;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+	font-size: 12px;
+	font-weight: bold;
+	background: none !important;
+}
+
+html.locale-fa .logged_in_bar .acc-menu li a:hover .menu-label,
+html[lang="fa"] .logged_in_bar .acc-menu li a:hover .menu-label,
+html[dir="rtl"] .logged_in_bar .acc-menu li a:hover .menu-label {
+	color: #e9ac35;
+}
+
+/* Account panel — readable Persian labels on dark background */
+html.locale-fa .account_info,
+html[lang="fa"] .account_info,
+html[dir="rtl"] .account_info {
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+}
+
+html.locale-fa .account_info ul li span,
+html[lang="fa"] .account_info ul li span,
+html[dir="rtl"] .account_info ul li span {
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 14px;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+html.locale-fa .account_info ul li p,
+html[lang="fa"] .account_info ul li p,
+html[dir="rtl"] .account_info ul li p {
+	color: #e8e4dc;
+	font-weight: 500;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+html.locale-fa .account_info ul.account_info_main li span,
+html[lang="fa"] .account_info ul.account_info_main li span,
+html[dir="rtl"] .account_info ul.account_info_main li span {
+	width: auto;
+	min-width: 110px;
+	text-align: right;
+}
+
+html.locale-fa .account_info ul.account_info_second li span,
+html[lang="fa"] .account_info ul.account_info_second li span,
+html[dir="rtl"] .account_info ul.account_info_second li span {
+	width: auto;
+	min-width: 140px;
+	text-align: right;
+}
+
+html.locale-fa ul.account_avatar li#change_avatar,
+html[lang="fa"] ul.account_avatar li#change_avatar,
+html[dir="rtl"] ul.account_avatar li#change_avatar {
+	text-transform: none;
+	font-size: 13px;
+}
+
+html.locale-fa ul.account_avatar li#change_avatar a,
+html[lang="fa"] ul.account_avatar li#change_avatar a,
+html[dir="rtl"] ul.account_avatar li#change_avatar a {
+	color: #ffffff;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+	font-weight: 600;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+html.locale-fa ul.account_avatar li#change_avatar a:hover,
+html[lang="fa"] ul.account_avatar li#change_avatar a:hover,
+html[dir="rtl"] ul.account_avatar li#change_avatar a:hover {
+	color: #f2bd4b;
+}

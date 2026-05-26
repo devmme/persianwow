@@ -1,0 +1,19 @@
+# Local secrets (copy from *.example.php)
+WarcryCMS-V2-main/configuration/database.local.php
+WarcryCMS-V2-main/configuration/authentication.local.php
+WarcryCMS-V2-main/configuration/local.php
+WarcryCMS-V2-main/configuration/realms.custom.php
+
+# Uploads / cache (runtime)
+WarcryCMS-V2-main/cache/**
+!WarcryCMS-V2-main/cache/**/index.php
+WarcryCMS-V2-main/admin/tempUploads/*
+!WarcryCMS-V2-main/admin/tempUploads/index.php
+!WarcryCMS-V2-main/admin/tempUploads/.htaccess
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

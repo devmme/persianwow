@@ -1,0 +1,36 @@
+# /etc/nginx/sites-available/warcry
+# Copy and edit server_name + root. Enable: ln -s ... sites-enabled/
+
+server {
+    listen 80;
+    server_name wow.example.com;   # CHANGE: your domain or server IP
+
+    root /var/www/warcry;
+    index index.php;
+
+    client_max_body_size 32M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;   # CHANGE if needed (php8.1-fpm, etc.)
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+
+    location ~* \.(sql|log|ini|bak|md|yml|yaml)$ {
+        deny all;
+    }
+}
+
+# After certbot:
+# listen 443 ssl;
+# ssl_certificate /etc/letsencrypt/live/wow.example.com/fullchain.pem;
+# ssl_certificate_key /etc/letsencrypt/live/wow.example.com/privkey.pem;

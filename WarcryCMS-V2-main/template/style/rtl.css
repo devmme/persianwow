@@ -1,0 +1,321 @@
+/* RTL layout — mirrors original float structure without breaking columns */
+
+html[dir="rtl"] body {
+	direction: rtl;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+}
+
+/* Keep page centered; do not flip the <center> wrapper */
+html[dir="rtl"] center {
+	direction: ltr;
+	text-align: center;
+}
+
+html[dir="rtl"] #body {
+	text-align: right;
+	direction: rtl;
+}
+
+/* Sidebar left, main right (same floats; RTL block direction swaps sides) */
+html[dir="rtl"] .content_holder {
+	width: 996px;
+	direction: rtl;
+	overflow: hidden;
+	zoom: 1;
+}
+
+html[dir="rtl"] .content_holder::after {
+	content: "";
+	display: table;
+	clear: both;
+}
+
+html[dir="rtl"] .main_side,
+html[dir="rtl"] .sidebar {
+	float: left;
+}
+
+html[dir="rtl"] .sidebar {
+	padding: 0 12px 0 0;
+}
+
+/* ----- Header ----- */
+html[dir="rtl"] #header .holder {
+	direction: rtl;
+	width: 1040px;
+	margin: 0 auto;
+	overflow: visible;
+}
+
+/* In RTL blocks: float:left = visual right, float:right = visual left */
+html[dir="rtl"] #header a.logo {
+	float: left;
+	margin: 23px 0 0 10px;
+}
+
+html[dir="rtl"] #header .top-navigation {
+	float: right !important;
+	width: 730px !important;
+	height: 76px !important;
+	display: block !important;
+	margin: 23px 10px 0 0 !important;
+	right: auto !important;
+	left: auto !important;
+	position: relative;
+	z-index: 10;
+	direction: rtl;
+}
+
+html[dir="rtl"] #header .top-navigation li {
+	float: right !important;
+	display: block !important;
+}
+
+html[dir="rtl"] .top-navigation li div.nddm-holder {
+	left: auto;
+	right: -53%;
+}
+
+html[dir="rtl"] .top-navigation li .features div.navi-dropdown {
+	left: auto;
+	right: 8%;
+}
+
+html[dir="rtl"] .top-navigation li .media div.navi-dropdown {
+	left: auto;
+	right: -2%;
+}
+
+html[dir="rtl"] .top-navigation li div.navi-dropdown {
+	direction: rtl;
+}
+
+html[dir="rtl"] .top-navigation li div.navi-dropdown span,
+html[dir="rtl"] .top-navigation li div.navi-dropdown span a {
+	text-align: right;
+}
+
+html[dir="rtl"] .top-navigation li div.navi-dropdown span a,
+html[dir="rtl"] .top-navigation li div.navi-dropdown span:first-of-type a,
+html[dir="rtl"] .top-navigation li div.navi-dropdown span:last-of-type a {
+	padding: 6px 15px 18px 0;
+}
+
+html[dir="rtl"] .top-navigation li div.navi-dropdown span:first-of-type a {
+	padding: 14px 15px 18px 0;
+}
+
+/* ----- Membership bar ----- */
+html[dir="rtl"] .membership-bar {
+	direction: rtl;
+}
+
+html[dir="rtl"] .membership-bar .search {
+	float: right;
+}
+
+html[dir="rtl"] .membership-bar .search input[type="text"] {
+	padding: 0 15px 0 50px;
+	text-align: right;
+	direction: rtl;
+}
+
+html[dir="rtl"] .membership-bar .search input[type="submit"] {
+	right: auto;
+	left: 15px;
+}
+
+html[dir="rtl"] .member-side-left {
+	float: left;
+	direction: rtl;
+}
+
+html[dir="rtl"] .logged_in_bar .avatar {
+	float: left;
+}
+
+html[dir="rtl"] .logged_in_bar .info {
+	float: left;
+	text-align: right;
+}
+
+html[dir="rtl"] .logged_in_bar .acc-menu {
+	float: right;
+}
+
+html[dir="rtl"] .logged_in_bar .acc-menu li {
+	float: right;
+}
+
+html[dir="rtl"] ul.not-logged-menu,
+html[dir="rtl"] ul.not-logged-menu li {
+	float: right;
+}
+
+html[dir="rtl"] .bonus-m-links {
+	float: right;
+	text-align: right;
+	padding: 9px 5px 0 0;
+}
+
+/* ----- Forms & footer ----- */
+html[dir="rtl"] form .row label {
+	float: right;
+	padding: 10px 18px 0 0;
+}
+
+html[dir="rtl"] form .row input[type="text"],
+html[dir="rtl"] form .row input[type="password"],
+html[dir="rtl"] textarea,
+html[dir="rtl"] .customfile {
+	float: left;
+}
+
+html[dir="rtl"] #footer .left-side,
+html[dir="rtl"] #footer .right-side {
+	float: right;
+	text-align: right;
+}
+
+html[dir="rtl"] .sub-page-title #title {
+	float: right;
+	margin: 21px 20px 0 0;
+}
+
+html[dir="rtl"] .login-box,
+html[dir="rtl"] .login-box-options {
+	text-align: right;
+}
+
+/* ----- Home page blocks ----- */
+html[dir="rtl"] .welcome_to_warcry h1,
+html[dir="rtl"] .welcome_to_warcry p {
+	margin-left: 0;
+	margin-right: 25px;
+	text-align: right;
+}
+
+html[dir="rtl"] .news_container ul.header {
+	float: left;
+	margin: 9px 0 0 14px;
+}
+
+html[dir="rtl"] .active_latest_news .news_thumb_image {
+	float: right;
+	margin: 12px 20px 0 0;
+}
+
+html[dir="rtl"] .active_latest_news .news_content {
+	float: right;
+	margin: 12px 20px 0 0;
+	text-align: right;
+	direction: rtl;
+}
+
+html[dir="rtl"] .older_news li {
+	text-align: right;
+	direction: rtl;
+}
+
+html[dir="rtl"] .index-status-container,
+html[dir="rtl"] .sidebar,
+html[dir="rtl"] .spotlight,
+html[dir="rtl"] .logon-status {
+	direction: rtl;
+	text-align: right;
+}
+
+/* Realm status card — left side of banner, left-aligned Persian */
+html[dir="rtl"] .sidebar .realmst_head {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	direction: ltr;
+	padding: 18px 0 0 5px !important;
+	text-align: left !important;
+}
+
+html[dir="rtl"] .sidebar .realmst_head .realm_name {
+	direction: rtl;
+	padding: 0 0 0 37px !important;
+	text-align: left !important;
+}
+
+html[dir="rtl"] .sidebar .realmst_head .online,
+html[dir="rtl"] .sidebar .realmst_head .offline {
+	left: 9px !important;
+	right: auto !important;
+}
+
+html[dir="rtl"] .sidebar .realm_st p.realm-desc {
+	direction: rtl;
+	padding: 2px 0 0 17px !important;
+	text-align: left !important;
+}
+
+html[dir="rtl"] .sidebar .realmlist .light_normal {
+	padding: 12px 16px !important;
+	box-sizing: border-box;
+}
+
+html[dir="rtl"] .sidebar .ts-status {
+	width: auto !important;
+	padding: 10px 14px 10px 12px !important;
+	box-sizing: border-box;
+}
+
+html[dir="rtl"] .sidebar .ts-status a#download-ts,
+html[dir="rtl"] .sidebar .ts-status a#download-htc {
+	padding: 2px 14px 2px 0 !important;
+	margin: 0 0 0 8px !important;
+	background-position: right center !important;
+}
+
+html[dir="rtl"] .sidebar .logon-status {
+	padding: 10px 14px !important;
+	box-sizing: border-box;
+}
+
+html[dir="rtl"] .sidebar .logon-status #logon-status {
+	margin: 8px 4px 0 0 !important;
+}
+
+html[dir="rtl"] .sidebar .logon-status #server-time {
+	margin: 5px 0 0 8px !important;
+}
+
+html[dir="rtl"] .logon-status #logon-status {
+	float: right;
+	margin: 8px 11px 0 0;
+}
+
+html[dir="rtl"] .logon-status #server-time {
+	float: left;
+}
+
+html[dir="rtl"] #IndexTextFader img {
+	left: auto;
+	right: 50%;
+	transform: translateX(50%);
+}
+
+html[dir="rtl"] .feature-row img,
+html[dir="rtl"] .w-addon-row img {
+	float: right;
+	margin: 0 0 0 12px;
+}
+
+/* English text in RTL containers: keep natural LTR reading */
+html[dir="rtl"] .welcome_to_warcry,
+html[dir="rtl"] .welcome_to_warcry h1,
+html[dir="rtl"] .active_latest_news .news_content h1,
+html[dir="rtl"] .title_latest_news {
+	direction: ltr;
+	text-align: left;
+}
+
+html[dir="rtl"] .welcome_to_warcry h1,
+html[dir="rtl"] .welcome_to_warcry p {
+	margin-right: 25px;
+	margin-left: 25px;
+}
