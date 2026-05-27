@@ -1,6 +1,7 @@
 <?php
 if (!defined('init_executes')) { header('HTTP/1.0 404 not found'); exit; }
 require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+require_once $config['RootPath'].'/engine/helpers/boosts_pricing.php';
 $ERRORS->NewInstance('account_modules');
 $returnCat = (isset($_POST['return_cat']) ? preg_replace('/[^a-z0-9\-]/i', '', $_POST['return_cat']) : 'shop');
 $ERRORS->onSuccess('Account modules settings saved.', '/index.php?page=account-modules&cat=' . $returnCat);
@@ -11,6 +12,12 @@ foreach ($defaults as $key => $default) {
     if (preg_match('/(_enabled)$/', $key)) { $value = ($value == '1') ? '1' : '0'; }
     if (preg_match('/(_price|_rate|_unit|_min|_max|_level|_reward_gold|_bags|_bag_item|_bag_slots)$/', $key)) { $value = (string)max(0, (int)$value); }
     warcry_account_module_set($key, $value);
+}
+foreach ($_POST as $key => $value) {
+    if (preg_match('/^boost_(\d+)_d(\d+)_(gold|silver)$/', $key, $matches)) {
+        $currency = ($matches[3] === 'gold') ? CURRENCY_GOLD : CURRENCY_SILVER;
+        warcry_boosts_pricing_set((int)$matches[1], (int)$matches[2], $currency, $value);
+    }
 }
 $ERRORS->triggerSuccess();
 exit;

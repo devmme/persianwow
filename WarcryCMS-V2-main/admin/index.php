@@ -11,7 +11,7 @@ $allowed = array(
     'home',
     'news', 'news-post', 'news-edit',
     'articles', 'new-article', 'edit-article',
-    'store', 'store-add',
+    'store', 'store-add', 'store-categories',
     'media', 'movie-add', 'movie-edit',
     'forums', 'forum-cats',
     'users', 'user-preview',

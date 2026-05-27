@@ -5,6 +5,8 @@ if (!defined('init_pages'))
 	exit;
 }
 require_once $config['RootPath'] . '/engine/helpers/site_settings.php';
+require_once $config['RootPath'] . '/engine/helpers/account_modules.php';
+$wcForumsEnabled = warcry_forums_enabled();
 
 ?>
 
@@ -13,6 +15,7 @@ require_once $config['RootPath'] . '/engine/helpers/site_settings.php';
 	
     <!-- Banners -->
     	<div class="banners wc-sidebar-banners">
+        	<?php if ($wcForumsEnabled): ?>
         	<a href="<?php echo $config['BaseURL']; ?>/forums.php?page=forum&id=15" id="support" class="wc-sidebar-banner wc-sidebar-banner--help">
 				<span class="wc-sidebar-banner__icon" aria-hidden="true"></span>
 				<span class="wc-sidebar-banner__content">
@@ -20,6 +23,7 @@ require_once $config['RootPath'] . '/engine/helpers/site_settings.php';
 					<span class="wc-sidebar-banner__sub"><?php echo __('sidebar.help_sub'); ?></span>
 				</span>
 			</a>
+			<?php endif; ?>
             <a href="<?php echo $config['BaseURL']; ?>/index.php?page=downloads#launcher" id="launcher_dw" class="wc-sidebar-banner wc-sidebar-banner--download">
 				<span class="wc-sidebar-banner__icon" aria-hidden="true"></span>
 				<span class="wc-sidebar-banner__content">
@@ -88,7 +92,7 @@ require_once $config['RootPath'] . '/engine/helpers/site_settings.php';
 		</script>
         
     	<div class="ts-status">
-        	<a href="<?php echo $config['BaseURL']; ?>/forums.php" target="_blank" id="download-ts"><?php echo __('sidebar.visit_forums'); ?></a>
+        	<?php if ($wcForumsEnabled): ?><a href="<?php echo $config['BaseURL']; ?>/forums.php" target="_blank" id="download-ts"><?php echo __('sidebar.visit_forums'); ?></a><?php endif; ?>
             <a href="https://discord.gg/RcBduqxGG5" target="_blank" id="download-ts"><?php echo __('sidebar.discord'); ?></a>
             <a href="<?php echo $config['BaseURL']; ?>/index.php?page=howto&activate=1" id="download-htc"><?php echo __('sidebar.guides'); ?></a>
         </div>

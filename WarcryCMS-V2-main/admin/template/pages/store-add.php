@@ -5,6 +5,9 @@ if (!defined('init_pages'))
 	exit;
 }
 
+require_once $config['RootPath'] . '/engine/helpers/store_front.php';
+warcry_store_ensure_category_schema();
+
 ?>
 
 <!-- Secondary navigation -->
@@ -12,6 +15,7 @@ if (!defined('init_pages'))
 	<ul>
 		<li><a href="index.php?page=store">Item Store</a></li>
         <li class="current"><a href="index.php?page=store-add">Add new item</a></li>
+        <li><a href="index.php?page=store-categories">Categories</a></li>
 	</ul>
 </nav>
 
@@ -108,6 +112,18 @@ if (!$CURUSER->getPermissions()->isAllowed(PERMISSION_STORE))
                   	</label>
                   	<div>
                     	<input id="label6" name="silver" type="text" class="required" />
+                  	</div>
+                </section>
+
+                <section>
+                  	<label for="store-item-category">
+                    	Store Category
+                    	<small><a href="index.php?page=store-categories">Manage categories</a></small>
+                  	</label>
+                  	<div>
+                    	<select name="category_id" id="store-item-category">
+                            <?php echo warcry_store_category_options_html(0, true, '— None —'); ?>
+                        </select>
                   	</div>
                 </section>
                 

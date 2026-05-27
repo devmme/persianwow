@@ -47,7 +47,14 @@ echo '<base href="' . htmlspecialchars($__warcryBaseHref, ENT_QUOTES, 'UTF-8') .
 <meta name="DC.Description" content="<?php echo htmlspecialchars(__('meta.description'), ENT_QUOTES, 'UTF-8'); ?>">
 <meta name="DC.Type" content="text"><meta name="DC.Language" content="<?php echo htmlspecialchars(warcry_html_lang(), ENT_QUOTES, 'UTF-8'); ?>">
 <meta name="DC.Rights" content="(c) warcry-wow.com all rights reserved.">
-<link href="<?php echo $config['BaseURL']; ?>/template/style/images/favicon.ico" rel="icon" type="image/x-icon"/>
+<?php
+$__warcryFaviconPath = function_exists('warcry_site_favicon_path') ? warcry_site_favicon_path() : 'template/style/images/favicon.ico';
+$__warcryFaviconType = function_exists('warcry_site_favicon_type') ? warcry_site_favicon_type($__warcryFaviconPath) : 'image/x-icon';
+$__warcryFaviconHref = preg_match('~^https?://~i', $__warcryFaviconPath)
+	? $__warcryFaviconPath
+	: rtrim($config['BaseURL'], '/') . '/' . $__warcryFaviconPath;
+?>
+<link href="<?php echo htmlspecialchars($__warcryFaviconHref, ENT_QUOTES, 'UTF-8'); ?>" rel="icon" type="<?php echo htmlspecialchars($__warcryFaviconType, ENT_QUOTES, 'UTF-8'); ?>"/>
 
 <?php
 //Load diferrent CSS Groups
@@ -66,7 +73,7 @@ if (defined('is_forums'))
 	$TPL->AddCSS('template/style/radio-checkbox.css', false, RESOURCE_LOAD_PRIO_HIGH);
 	if (function_exists('warcry_use_modern_theme') && warcry_use_modern_theme())
 	{
-		$TPL->AddCSS('template/style/warcry-theme.css?v=22', false, RESOURCE_LOAD_PRIO_LOW);
+		$TPL->AddCSS('template/style/warcry-theme.css?v=29', false, RESOURCE_LOAD_PRIO_LOW);
 	}
 	elseif (warcry_is_rtl())
 	{
@@ -102,7 +109,7 @@ else
 	$TPL->AddCSS('template/style/radio-checkbox.css', false, RESOURCE_LOAD_PRIO_HIGH);
 	if (function_exists('warcry_use_modern_theme') && warcry_use_modern_theme())
 	{
-		$TPL->AddCSS('template/style/warcry-theme.css?v=22', false, RESOURCE_LOAD_PRIO_LOW);
+		$TPL->AddCSS('template/style/warcry-theme.css?v=29', false, RESOURCE_LOAD_PRIO_LOW);
 	}
 	elseif (warcry_is_rtl())
 	{
@@ -232,28 +239,33 @@ $TPL->PrintHeaderJavascripts();
    <div class="holder wc-header-bar">
     	<?php
 			$wcLogoLabel = warcry_site_setting('site_name', warcry_site_setting('site_brand_name', 'Warcry'));
-			$wcLogoPath = trim((string)warcry_site_setting('site_logo_path', ''));
-			if ($wcLogoPath !== '' && !preg_match('~^https?://~i', $wcLogoPath))
+			$wcLogoPath = function_exists('warcry_site_logo_path') ? warcry_site_logo_path() : '';
+			if (!function_exists('warcry_forums_enabled'))
 			{
-				$wcLogoPath = ltrim($wcLogoPath, '/');
+				require_once $config['RootPath'].'/engine/helpers/account_modules.php';
 			}
+			$wcForumsEnabled = warcry_forums_enabled();
 		?>
 		<?php if ($warcryModernTheme): ?>
 			<?php include $config['RootPath'] . '/template/partials/header-nav-modern.php'; ?>
 		<?php else: ?>
-    	<a href="./" class="logo wc-header-bar__logo" aria-label="<?php echo htmlspecialchars($wcLogoLabel, ENT_QUOTES, 'UTF-8'); ?>">
-				<p></p>
+    	<a href="./" class="logo wc-header-bar__logo<?php echo ($wcLogoPath !== '' ? ' wc-header-bar__logo--custom' : ''); ?>" aria-label="<?php echo htmlspecialchars($wcLogoLabel, ENT_QUOTES, 'UTF-8'); ?>">
+				<?php if ($wcLogoPath !== ''): ?>
+					<img class="wc-logo__img" src="<?php echo htmlspecialchars($wcLogoPath, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($wcLogoLabel, ENT_QUOTES, 'UTF-8'); ?>">
+				<?php else: ?>
+					<p></p>
+				<?php endif; ?>
 		</a>
         <ul class="top-navigation">
         	<li><a id="home" href="<?php echo $config['BaseURL']; ?>/index.php?page=home"><span class="nav-text"><?php echo __('nav.home'); ?></span><p></p></a></li>
-            <li><a id="forums" href="<?php echo $config['BaseURL']; ?>/forums.php"><span class="nav-text"><?php echo __('nav.forums'); ?></span><p></p></a></li>
+            <?php if ($wcForumsEnabled): ?><li><a id="forums" href="<?php echo $config['BaseURL']; ?>/forums.php"><span class="nav-text"><?php echo __('nav.forums'); ?></span><p></p></a></li><?php endif; ?>
              <li id="support">
                 <span class="nav-text"><?php echo __('nav.support'); ?></span><p></p>
                 	<div class="nddm-holder" align="center">
 		                <div class="navi-dropdown">
 	                    	<p id="arrow"></p>
                             <span><a href="<?php echo $config['BaseURL']; ?>/index.php?page=howto"><?php echo __('nav.howto'); ?></a></span>
-                            <span><a href="<?php echo $config['BaseURL']; ?>/forums/viewforum.php?f=52"><?php echo __('nav.support'); ?></a></span>
+                            <?php if ($wcForumsEnabled): ?><span><a href="<?php echo $config['BaseURL']; ?>/forums/viewforum.php?f=52"><?php echo __('nav.support'); ?></a></span><?php endif; ?>
                             <span><a href="<?php echo $config['BaseURL']; ?>/index.php?page=terms-of-use"><?php echo __('nav.terms'); ?></a></span>
                             <span><a href="<?php echo $config['BaseURL']; ?>/index.php?page=rules"><?php echo __('nav.rules'); ?></a></span>
 		                </div>
@@ -411,10 +423,22 @@ if ($TPL->GetParameter('topbar'))
 	<div class="membership-holder">
   		<div class="membership-bar">
          		 
-         	<div class="search">
+';
+	if (!function_exists('warcry_forums_enabled'))
+	{
+		require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+	}
+	$wcForumsEnabledTopbar = warcry_forums_enabled();
+	echo '
+         	<div class="search">';
+	if ($wcForumsEnabledTopbar)
+	{
+		echo '
 				<form action="', $config['BaseURL'], '/forums/search.php" method="get" id="search">
 			  		<input type="text" name="keywords" maxlength="128" title="', htmlspecialchars(__('search.title'), ENT_QUOTES, 'UTF-8'), '" placeholder="', htmlspecialchars(__('search.placeholder'), ENT_QUOTES, 'UTF-8'), '"><input type="submit" value="">
-				</form>
+				</form>';
+	}
+	echo '
 			</div>';
              			
 			if (!$CURUSER->isOnline())
@@ -436,30 +460,34 @@ if ($TPL->GetParameter('topbar'))
 			}
             else
 			{
-				//get the last vote time
-				$LastVoted = $CURUSER->getLastVoteTime();
-				if ($LastVoted)
+				if (!function_exists('warcry_vote_enabled'))
 				{
-					//Convert to Time Object
-					$LastVotedObj = $CORE->getTime(true, $LastVoted);
-					$LastVotedObj->add(date_interval_create_from_date_string($config['VOTE']['Cooldown']));
-					$CooldownExpires = $LastVotedObj->format('Y-m-d H:i:s');
-					
-					//dont remind for voting as default
-					$RemindVote = false;
-					//check if the user is now able to vote so we can remind him
-					if ($CORE->getTime() > $CooldownExpires)
-					{ 
+					require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+				}
+				$wcVoteEnabled = warcry_vote_enabled();
+				$RemindVote = false;
+				if ($wcVoteEnabled)
+				{
+					$LastVoted = $CURUSER->getLastVoteTime();
+					if ($LastVoted)
+					{
+						$LastVotedObj = $CORE->getTime(true, $LastVoted);
+						$LastVotedObj->add(date_interval_create_from_date_string($config['VOTE']['Cooldown']));
+						$CooldownExpires = $LastVotedObj->format('Y-m-d H:i:s');
+						$RemindVote = ($CORE->getTime() > $CooldownExpires);
+					}
+					else
+					{
 						$RemindVote = true;
 					}
 				}
-				else
+
+				$wcVoteMenuItem = '';
+				if ($wcVoteEnabled)
 				{
-					//we havent voted ever..
-					$RemindVote = true;
+					$wcVoteMenuItem = '<li><a id="vote" href="'.$config['BaseURL'].'/index.php?page=vote"><span class="menu-label">'.htmlspecialchars(__('auth.vote'), ENT_QUOTES, 'UTF-8').'</span><span class="sprite"></span><p></p></a></li>';
 				}
 
-				//logged in
 				echo '           
             	<!-- Logged In -->
      			<div class="logged_in_bar member-side-left">
@@ -471,19 +499,13 @@ if ($TPL->GetParameter('topbar'))
           				<span id="gold_c"><div></div>', $CURUSER->get('gold'), ',</span>
           				<span id="silver_c"><div></div>', $CURUSER->get('silver'), '</span>
          				</div>
-						
-						<!-- Private Messages
-                    			<div class="messages"><a href="#"><span class="icon"></span>55</a></div>
-						Private Messages . End-->
-						
-						<!--<div class="vote-now-ico"><a href="#"><span id="icon"></span><p id="icon"></p></a></div>-->
        				</div>
        
        				<ul class="acc-menu">
          				<li><a id="acc-panel" href="', $config['BaseURL'], '/index.php?page=account"><span class="menu-label">', htmlspecialchars(__('auth.account'), ENT_QUOTES, 'UTF-8'), '</span><span class="sprite"></span><p></p></a></li>',
 						($RemindVote ? '<li class="not-voted-yet-effect"><div></div></li>' : ''),
-         				'<li><a id="vote" href="', $config['BaseURL'], '/index.php?page=vote"><span class="menu-label">', htmlspecialchars(__('auth.vote'), ENT_QUOTES, 'UTF-8'), '</span><span class="sprite"></span><p></p></a></li>
-         				<li><a id="buy-coins" href="', $config['BaseURL'], '/index.php?page=buycoins"><span class="menu-label">', htmlspecialchars(__('auth.buy_coins'), ENT_QUOTES, 'UTF-8'), '</span><span class="sprite"></span><p></p></a></li>
+         				$wcVoteMenuItem,
+         				'<li><a id="buy-coins" href="', $config['BaseURL'], '/index.php?page=buycoins"><span class="menu-label">', htmlspecialchars(__('auth.buy_coins'), ENT_QUOTES, 'UTF-8'), '</span><span class="sprite"></span><p></p></a></li>
          				<li><a id="store" href="', $config['BaseURL'], '/index.php?page=settings"><span class="menu-label">', htmlspecialchars(__('auth.settings'), ENT_QUOTES, 'UTF-8'), '</span><span class="sprite"></span><p></p></a></li>
          				<li><a id="logout" href="', $config['BaseURL'], '/logout.php"><span class="menu-label">', htmlspecialchars(__('auth.logout'), ENT_QUOTES, 'UTF-8'), '</span><span class="sprite"></span><p></p></a></li>
        				</ul>

@@ -79,8 +79,10 @@ else if (!in_array($DurationId, array(BOOST_DURATION_10, BOOST_DURATION_15, BOOS
 
 $ERRORS->Check('/index.php?page=boosts');
 
+require_once $config['RootPath'] . '/engine/helpers/boosts_pricing.php';
+
 $finance->SetCurrency($currency);
-$finance->SetAmount($config['BOOSTS']['PRICEING'][$DurationId][$currency]);
+$finance->SetAmount(warcry_boosts_pricing_amount($BoostId, $DurationId, $currency));
 
 if ($BalanceError = $finance->CheckBalance())
 {

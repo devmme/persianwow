@@ -281,3 +281,39 @@ html[lang="fa"] ul.account_avatar li#change_avatar a:hover,
 html[dir="rtl"] ul.account_avatar li#change_avatar a:hover {
 	color: #f2bd4b;
 }
+
+html.locale-fa #accoun_panel_menu li a span,
+html[lang="fa"] #accoun_panel_menu li a span,
+html[dir="rtl"] #accoun_panel_menu li a span,
+html.locale-fa .quick_acc_menu li a,
+html[lang="fa"] .quick_acc_menu li a,
+html[dir="rtl"] .quick_acc_menu li a {
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+	text-transform: none;
+}
+
+html.locale-fa #accoun_panel_menu li a span p,
+html[lang="fa"] #accoun_panel_menu li a span p,
+html[dir="rtl"] #accoun_panel_menu li a span p {
+	text-transform: none;
+	font-size: 15px;
+	font-weight: 700;
+	color: #e9ac35;
+}
+
+html.locale-fa #accoun_panel_menu li a span,
+html[lang="fa"] #accoun_panel_menu li a span,
+html[dir="rtl"] #accoun_panel_menu li a span {
+	color: #9a9080;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.45;
+}
+
+html.locale-fa .sub-page-title #title h1,
+html[lang="fa"] .sub-page-title #title h1,
+html[dir="rtl"] .sub-page-title #title h1 {
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+	text-transform: none;
+	font-weight: 700;
+}

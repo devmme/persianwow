@@ -1,0 +1,663 @@
+/**
+ * Modern account panel — card layout, Vazirmatn typography, RTL-friendly
+ */
+
+.warcry-modern .wc-page-account {
+	width: 100%;
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 24px 16px 48px;
+	box-sizing: border-box;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+}
+
+.warcry-modern .content_holder:has(.wc-page-account) {
+	width: 100% !important;
+	max-width: none !important;
+	padding: 0 !important;
+	background: transparent !important;
+}
+
+.warcry-modern .wc-page-account .container_2.account,
+.warcry-modern .wc-page-account .cont-image {
+	width: 100% !important;
+	height: auto !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	background: none !important;
+	float: none !important;
+}
+
+/* Page intro */
+.wc-account-intro {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 20px;
+	margin: 0 0 20px;
+	padding: 14px 4px 16px;
+	min-height: 52px;
+	box-sizing: border-box;
+}
+
+.wc-account-intro__title {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.35;
+	color: #e9ac35;
+	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+	letter-spacing: 0.01em;
+}
+
+.wc-account-intro__realm form {
+	margin: 0;
+}
+
+.wc-account-intro__realm select {
+	min-width: 180px;
+	padding: 8px 12px;
+	border-radius: 6px;
+	border: 1px solid #5c5345;
+	background: #1a1814;
+	color: #e8e0d0;
+	font-family: inherit;
+	font-size: 13px;
+}
+
+.wc-account-alerts {
+	margin-bottom: 16px;
+}
+
+.wc-account-alerts .alert-box,
+.wc-account-alerts .success-box {
+	font-family: inherit;
+	font-size: 14px;
+	border-radius: 8px;
+}
+
+/* Two-column layout */
+.wc-account-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 260px;
+	gap: 18px;
+	align-items: start;
+}
+
+/* Profile card */
+.wc-account-profile {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	gap: 20px 24px;
+	align-items: center;
+	padding: 22px 24px;
+	margin-bottom: 18px;
+	background:
+		linear-gradient(135deg, rgba(233, 172, 53, 0.08) 0%, transparent 45%),
+		linear-gradient(180deg, #252220 0%, #141312 100%);
+	border: 1px solid #4a4438;
+	border-radius: 12px;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 230, 170, 0.08),
+		0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.wc-account-profile__avatar {
+	flex: 0 0 auto;
+	text-align: center;
+}
+
+.wc-account-profile__avatar-frame {
+	position: relative;
+	width: 96px;
+	height: 96px;
+	margin: 0 auto 10px;
+	padding: 3px;
+	border-radius: 12px;
+	background: linear-gradient(145deg, #e8c56a 0%, #8b6914 50%, #4a3810 100%);
+	box-shadow: 0 0 18px rgba(233, 172, 53, 0.25);
+}
+
+.wc-account-profile__avatar-frame img,
+.wc-account-profile__avatar-frame span {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: 9px;
+	object-fit: cover;
+	background-size: cover;
+	background-position: center;
+	border: 2px solid #1a1612;
+	box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.55);
+}
+
+.wc-account-profile__avatar a.wc-account-profile__change {
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 600;
+	color: #c8baa0;
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+
+.wc-account-profile__avatar a.wc-account-profile__change:hover {
+	color: #f2bd4b;
+}
+
+.wc-account-profile__main {
+	min-width: 0;
+}
+
+.wc-account-profile__name {
+	margin: 0 0 4px;
+	font-size: 22px;
+	font-weight: 700;
+	color: #f0c040;
+	line-height: 1.3;
+}
+
+.wc-account-profile__rank {
+	margin: 0 0 14px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #9a9080;
+	text-transform: none;
+}
+
+.wc-account-profile__fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 20px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wc-account-profile__fields li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.wc-account-profile__fields li span {
+	color: #8a8274;
+	font-weight: 600;
+}
+
+.wc-account-profile__fields li p {
+	margin: 0;
+	color: #e8e4dc;
+	font-weight: 500;
+}
+
+.wc-account-profile__coins {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 16px;
+	margin-top: 14px;
+}
+
+.wc-account-coin {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.28);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.wc-account-coin::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+}
+
+.wc-account-coin--gold {
+	color: #f5d76e;
+}
+
+.wc-account-coin--gold::before {
+	background-image: url(images/misc/g-coin.png);
+}
+
+.wc-account-coin--silver {
+	color: #c8d0d8;
+}
+
+.wc-account-coin--silver::before {
+	background-image: url(images/misc/s-coin.png);
+}
+
+.wc-account-profile__meta {
+	min-width: 0;
+	padding: 14px 16px;
+	border-radius: 10px;
+	background: rgba(0, 0, 0, 0.22);
+	border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.wc-account-profile__meta dl {
+	margin: 0;
+	display: grid;
+	gap: 10px;
+}
+
+.wc-account-profile__meta dt {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 600;
+	color: #7a7160;
+	text-transform: none;
+}
+
+.wc-account-profile__meta dd {
+	margin: 2px 0 0;
+	font-size: 13px;
+	font-weight: 500;
+	color: #ddd8ce;
+	word-break: break-word;
+}
+
+/* Boost banner — Persian RTL, CSS-only */
+.wc-account-boost {
+	--wc-boost-bg: #2a1f18;
+	--wc-boost-mid: #4a3020;
+	--wc-boost-accent: #c47a3e;
+	--wc-boost-gold: #e9ac35;
+	--wc-boost-glow: rgba(233, 172, 53, 0.35);
+
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 72px;
+	margin-bottom: 20px;
+	padding: 12px 16px 12px 14px;
+	text-decoration: none;
+	position: relative;
+	overflow: hidden;
+	border-radius: 12px;
+	border: 1px solid #6b4428;
+	background:
+		radial-gradient(ellipse 120% 180% at 0% 50%, rgba(196, 122, 62, 0.22) 0%, transparent 55%),
+		linear-gradient(135deg, #3d2818 0%, #241912 42%, #16110e 100%);
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 220, 170, 0.06),
+		inset 0 -10px 24px rgba(0, 0, 0, 0.35),
+		0 8px 24px rgba(0, 0, 0, 0.45);
+	transition:
+		transform 0.2s ease,
+		border-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+.wc-account-boost::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		repeating-linear-gradient(
+			-12deg,
+			transparent 0,
+			transparent 3px,
+			rgba(0, 0, 0, 0.04) 3px,
+			rgba(0, 0, 0, 0.04) 4px
+		);
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+.wc-account-boost__visual {
+	flex: 0 0 56px;
+	width: 56px;
+	height: 56px;
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 10px;
+	background:
+		radial-gradient(circle at 35% 30%, rgba(255, 210, 140, 0.18) 0%, transparent 45%),
+		linear-gradient(160deg, rgba(122, 66, 30, 0.85) 0%, rgba(61, 42, 24, 0.95) 100%);
+	border: 1px solid rgba(154, 85, 40, 0.65);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 220, 170, 0.12),
+		0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.wc-account-boost__glow {
+	position: absolute;
+	inset: -8px;
+	border-radius: 50%;
+	background: radial-gradient(circle, var(--wc-boost-glow) 0%, transparent 70%);
+	opacity: 0.65;
+	animation: wc-boost-pulse 3s ease-in-out infinite;
+}
+
+.wc-account-boost__icon {
+	position: relative;
+	z-index: 1;
+	width: 34px;
+	height: 34px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M16 4l3.2 9.8H29l-8 5.8 3.1 9.6L16 23.4 7.9 29.2 11 19.6 3 13.8h9.8L16 4z' fill='%23e9ac35' stroke='%23f5d88a' stroke-width='0.8'/%3E%3Cpath d='M16 10v12M12 18h8' stroke='%23fff3c4' stroke-width='1.4' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") center / contain no-repeat;
+	filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+}
+
+.wc-account-boost__content {
+	flex: 1 1 auto;
+	min-width: 0;
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 3px;
+	text-align: right;
+}
+
+.wc-account-boost__title {
+	display: block;
+	font-size: 17px;
+	font-weight: 800;
+	line-height: 1.25;
+	color: var(--wc-boost-gold);
+	text-shadow:
+		0 1px 0 rgba(0, 0, 0, 0.85),
+		0 0 18px rgba(233, 172, 53, 0.35);
+	letter-spacing: 0.01em;
+}
+
+.wc-account-boost__sub {
+	display: block;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.45;
+	color: #b8aa96;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.wc-account-boost__arrow {
+	flex: 0 0 22px;
+	width: 22px;
+	height: 22px;
+	position: relative;
+	z-index: 1;
+	opacity: 0.75;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M15 6l-6 6 6 6' stroke='%23e9ac35' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.wc-account-boost:hover {
+	transform: translateY(-2px);
+	border-color: #9a5528;
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 220, 170, 0.1),
+		inset 0 -8px 20px rgba(196, 122, 62, 0.12),
+		0 12px 32px rgba(0, 0, 0, 0.5),
+		0 0 22px var(--wc-boost-glow);
+}
+
+.wc-account-boost:hover .wc-account-boost__title {
+	color: #f5c84a;
+}
+
+.wc-account-boost:hover .wc-account-boost__arrow {
+	opacity: 1;
+	transform: translateX(-3px);
+}
+
+@keyframes wc-boost-pulse {
+	0%, 100% { opacity: 0.45; transform: scale(0.95); }
+	50% { opacity: 0.85; transform: scale(1.05); }
+}
+
+html[dir="ltr"] .wc-account-boost,
+html.locale-en .wc-account-boost {
+	flex-direction: row-reverse;
+}
+
+html[dir="ltr"] .wc-account-boost__content,
+html.locale-en .wc-account-boost__content {
+	align-items: flex-start;
+	text-align: left;
+}
+
+html[dir="ltr"] .wc-account-boost__arrow,
+html.locale-en .wc-account-boost__arrow {
+	transform: scaleX(-1);
+}
+
+html[dir="ltr"] .wc-account-boost:hover .wc-account-boost__arrow,
+html.locale-en .wc-account-boost:hover .wc-account-boost__arrow {
+	transform: scaleX(-1) translateX(-3px);
+}
+
+/* Service grid */
+.wc-account-services {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.wc-account-service {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 16px;
+	text-align: right;
+	text-decoration: none;
+	background: linear-gradient(180deg, #22201c 0%, #161514 100%);
+	border: 1px solid #3d3830;
+	border-radius: 10px;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+	transition:
+		border-color 0.18s ease,
+		background 0.18s ease,
+		transform 0.18s ease,
+		box-shadow 0.18s ease;
+}
+
+.wc-account-service:hover {
+	border-color: #9a7b3c;
+	background: linear-gradient(180deg, #2a2722 0%, #1a1816 100%);
+	transform: translateY(-1px);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.06),
+		0 6px 18px rgba(0, 0, 0, 0.35),
+		0 0 12px rgba(233, 172, 53, 0.12);
+}
+
+.wc-account-service__icon {
+	flex: 0 0 44px;
+	width: 44px;
+	height: 44px;
+	border-radius: 8px;
+	background-size: cover;
+	background-position: center;
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 220, 140, 0.15),
+		0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.wc-account-service__text {
+	flex: 1;
+	min-width: 0;
+	text-align: right;
+}
+
+.wc-account-service__title {
+	display: block;
+	margin: 0 0 4px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #e9ac35;
+	line-height: 1.35;
+	text-transform: none;
+}
+
+.wc-account-service__desc {
+	display: block;
+	margin: 0;
+	font-size: 12px;
+	font-weight: 400;
+	color: #9a9080;
+	line-height: 1.45;
+}
+
+.wc-account-service:hover .wc-account-service__title {
+	color: #f2bd4b;
+}
+
+.wc-account-service:hover .wc-account-service__desc {
+	color: #b5aa96;
+}
+
+/* Sidebar */
+.wc-account-sidebar {
+	position: sticky;
+	top: 16px;
+	padding: 0;
+	overflow: hidden;
+}
+
+.wc-account-sidebar__head {
+	padding: 14px 18px;
+	border-bottom: 1px solid #3d3b38;
+	background: rgba(255, 255, 255, 0.02);
+}
+
+.wc-account-sidebar__head h2 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: #e9ac35;
+	text-transform: none;
+}
+
+.wc-account-sidebar__nav {
+	margin: 0;
+	padding: 10px;
+	list-style: none;
+}
+
+.wc-account-sidebar__nav li {
+	margin: 0;
+}
+
+.wc-account-sidebar__nav a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #b5aa96;
+	text-decoration: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.wc-account-sidebar__nav a::before {
+	content: "";
+	flex: 0 0 6px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #5c5345;
+	transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wc-account-sidebar__nav a:hover {
+	background: rgba(233, 172, 53, 0.08);
+	color: #f0e6d0;
+}
+
+.wc-account-sidebar__nav a:hover::before {
+	background: #e9ac35;
+	box-shadow: 0 0 8px rgba(233, 172, 53, 0.5);
+}
+
+.wc-account-sidebar__nav li.is-special a {
+	color: #e9ac35;
+}
+
+.wc-account-sidebar__nav li.is-special a::before {
+	background: #c9a24a;
+}
+
+/* Sub-page banner for non-slider account pages */
+.warcry-modern .sub_head_image.wc-account-banner {
+	height: 220px;
+	margin-bottom: 0;
+	overflow: hidden;
+	background: #0a0908;
+}
+
+.warcry-modern .sub_head_image.wc-account-banner > div {
+	width: 100%;
+	max-width: 1600px;
+	height: 220px;
+	margin: 0 auto;
+	background-size: cover;
+	background-position: center 30%;
+}
+
+.warcry-modern .sub_head_image.wc-account-banner::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	height: 80px;
+	background: linear-gradient(to top, rgba(10, 9, 8, 0.95), transparent);
+	pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+	.wc-account-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.wc-account-sidebar {
+		position: static;
+	}
+
+	.wc-account-profile {
+		grid-template-columns: 1fr;
+		text-align: center;
+	}
+
+	.wc-account-profile__fields {
+		grid-template-columns: 1fr;
+		text-align: start;
+	}
+
+	.wc-account-profile__coins {
+		justify-content: center;
+	}
+
+	.wc-account-services {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 520px) {
+	.wc-account-intro__title {
+		font-size: 22px;
+	}
+
+	.wc-account-profile__meta {
+		padding: 12px;
+	}
+}

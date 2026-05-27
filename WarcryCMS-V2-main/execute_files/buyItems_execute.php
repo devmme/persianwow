@@ -18,6 +18,8 @@ $CORE->load_ServerModule('commands');
 require_once $config['RootPath'] . '/engine/server_modules/trinity/world_item_helper.php';
 //load the refund system
 $CORE->load_CoreModule('item.refund.system');
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+$itemsRefundEnabled = warcry_account_module_enabled('items_refund');
 
 //prepare the sendmail class						
 $command = new server_Commands();
@@ -195,7 +197,7 @@ $ERRORS->Check('/index.php?page=store');
 							$currencyType = $currency == 'silver' ? CURRENCY_SILVER : CURRENCY_GOLD;
 							
 							//Add the item as refundable
-							$refundable = ItemRefundSystem::AddRefundable($row['entry'], $price, $currencyType, $characterGUID);
+							$refundable = ($itemsRefundEnabled ? ItemRefundSystem::AddRefundable($row['entry'], $price, $currencyType, $characterGUID) : false);
 							
 							//update the log
 							$logs->update(false, 'The user has enough money, proceeding to item (id: '.$id.') sending.' . ($refundable ? ' Successfully added the item as refundable.' : ''));

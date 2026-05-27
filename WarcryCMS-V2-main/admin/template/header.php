@@ -6,7 +6,7 @@ $MENU = array(
   array('title'=>'Dashboard','page'=>'home','match'=>'home','permission'=>false,'icon'=>'◆'),
   array('title'=>'News','page'=>'news','match'=>'news,news-post,news-edit','permission'=>PERMISSION_NEWS,'icon'=>'N'),
   array('title'=>'Articles','page'=>'articles','match'=>'articles,new-article,edit-article','permission'=>PERMISSION_ARTICLES,'icon'=>'A'),
-  array('title'=>'Item Store','page'=>'store','match'=>'store,store-add','permission'=>PERMISSION_STORE,'icon'=>'S'),
+  array('title'=>'Item Store','page'=>'store','match'=>'store,store-add,store-categories','permission'=>PERMISSION_STORE,'icon'=>'S'),
   array('title'=>'Media','page'=>'media','match'=>'media,movie-add','permission'=>PERMISSION_MEDIA_MOVIES,'icon'=>'M'),
   array('title'=>'Forums','page'=>'forums','match'=>'forums,forum-cats','permission'=>array(PERMISSION_FORUMS, PERMISSION_FORUM_CATS),'icon'=>'F'),
   array('title'=>'Users','page'=>'users','match'=>'users,user-preview','permission'=>PERMISSION_PREV_USERS,'icon'=>'U'),

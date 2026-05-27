@@ -20,9 +20,15 @@
 	padding:10px 0 0 0; margin:22px 0 0 0;
 	line-height:200%;
 	text-shadow:0 0 3px #000;
-	color:#3a3a39;
+	color:#8a8274;
 	}
-	.login-box-options span a { color:#ad7e25;}
+	.login-box-options a {
+	color:#c8baa0;
+	transition: color 0.15s ease;
+	}
+	.login-box-options a:hover { color:#e9ac35;}
+	.login-box-options span a { color:#e9ac35;}
+	.login-box-options span a:hover { color:#f2bd4b;}
 				
 	.login-page {
 	width:78%;

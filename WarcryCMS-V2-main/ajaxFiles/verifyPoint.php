@@ -12,19 +12,31 @@ $CORE->load_ServerModule('character');
 $RealmId = $CURUSER->GetRealm();
 
 $pointId = ((isset($_GET['point'])) ? (int)$_GET['point'] : false);
-$charName = ((isset($_GET['character'])) ? $_GET['character'] : false);
+$charName = ((isset($_GET['character'])) ? trim((string)$_GET['character']) : '');
 
 //print the doc type
 echo '<?xml version="1.0" encoding="UTF-8"?>';
 
-//check
+if (!$CURUSER->isOnline())
+{
+	echo '<error>You must be logged in.</error>';
+	exit;
+}
+
 if (!$pointId)
 {
 	echo '<error>Invalid point id.</error>';
+	exit;
 }
-if (!$charName)
+if ($charName === '')
 {
 	echo '<error>Invalid character.</error>';
+	exit;
+}
+if (!$RealmId)
+{
+	echo '<error>No realm is assigned to your account.</error>';
+	exit;
 }
 
 //setup the maps data class
@@ -36,19 +48,35 @@ $mapData = $MD->get($mapKey);
 //free memory
 unset($MD);
 
+if (!$mapData)
+{
+	echo '<error>Invalid teleport location.</error>';
+	exit;
+}
+
 //setup the characters class
 $chars = new server_Character();
 //set the realm
-$chars->setRealm($RealmId);
+if (!$chars->setRealm($RealmId))
+{
+	echo '<error>Failed to connect to your realm.</error>';
+	exit;
+}
 //get the character level
 $level = $chars->getCharacterData(false, $charName, 'level');
 unset($chars);
 
+if (!$level || !isset($level['level']))
+{
+	echo '<error>Character not found.</error>';
+	exit;
+}
+
 //return the collected data
 echo '
 <info>
-	<reqLevel>', $mapData['reqLevel'], '</reqLevel>
-	<charLevel>', $level['level'], '</charLevel>
+	<reqLevel>', (int)$mapData['reqLevel'], '</reqLevel>
+	<charLevel>', (int)$level['level'], '</charLevel>
 </info>';
 
 //set the XML header

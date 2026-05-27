@@ -10,6 +10,9 @@ $CORE->loggedInOrReturn();
 //check for permissions
 $CORE->CheckPermissionsExecute(PERMISSION_STORE);
 
+require_once $config['RootPath'] . '/engine/helpers/store_front.php';
+warcry_store_ensure_category_schema();
+
 //prepare multi errors
 $ERRORS->NewInstance('edit_storeitem');
 //bind on success
@@ -22,6 +25,7 @@ $name = (isset($_POST['name']) ? $_POST['name'] : false);
 $realm = (isset($_POST['realm']) ? $_POST['realm'] : false);
 $gold = (isset($_POST['gold']) ? (int)$_POST['gold'] : false);
 $silver = (isset($_POST['silver']) ? (int)$_POST['silver'] : false);
+$categoryId = isset($_POST['category_id']) ? (int)$_POST['category_id'] : 0;
 
 if (!$id)
 {
@@ -69,13 +73,24 @@ $ERRORS->Check('/index.php?page=store');
 ####################################################################
 ## The actual script begins here
 	
-	//insert the news record
-	$update = $DB->prepare("UPDATE `store_items` SET `entry` = :entry, `name` = :name, `realm` = :realm, `gold` = :gold, `silver` = :silver WHERE `id` = :id LIMIT 1;");
+	if ($categoryId > 0)
+	{
+		$catCheck = $DB->prepare('SELECT `id` FROM `store_categories` WHERE `id` = :id LIMIT 1');
+		$catCheck->bindValue(':id', $categoryId, PDO::PARAM_INT);
+		$catCheck->execute();
+		if ($catCheck->rowCount() < 1)
+		{
+			$categoryId = 0;
+		}
+	}
+
+	$update = $DB->prepare("UPDATE `store_items` SET `entry` = :entry, `name` = :name, `realm` = :realm, `gold` = :gold, `silver` = :silver, `category_id` = :category WHERE `id` = :id LIMIT 1;");
 	$update->bindParam(':name', $name, PDO::PARAM_STR);
 	$update->bindParam(':entry', $entry, PDO::PARAM_INT);
 	$update->bindParam(':realm', $realm, PDO::PARAM_STR);
 	$update->bindParam(':gold', $gold, PDO::PARAM_INT);
 	$update->bindParam(':silver', $silver, PDO::PARAM_INT);
+	$update->bindValue(':category', $categoryId, PDO::PARAM_INT);
 	$update->bindParam(':id', $id, PDO::PARAM_INT);
 	$update->execute();
 	

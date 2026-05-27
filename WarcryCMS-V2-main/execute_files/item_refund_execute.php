@@ -11,6 +11,13 @@ if (!$CURUSER->isOnline())
 	die;
 }
 
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+if (!warcry_account_module_enabled('items_refund'))
+{
+	echo 'The item refund module is currently disabled.';
+	die;
+}
+
 //load the character module
 $CORE->load_ServerModule('character');
 $CORE->load_CoreModule('item.refund.system');

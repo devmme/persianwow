@@ -44,7 +44,29 @@ function warcry_account_modules_defaults()
         'lottery_ticket_price' => '3',
         'lottery_title' => 'Lottery Scratch Ticket',
         'lottery_description' => 'Scratch a ticket with your mouse for a random Wrath of the Lich King item. Rewards are stored in your website inventory and can be claimed to any character later.',
+        'teleporter_price' => '2',
+        'teleporter_title' => 'Teleporter',
+        'teleporter_description' => 'The Teleporter can be used while you are in-game. There is no cooldown on this tool.',
+        'changemail_enabled' => '1',
+        'changemail_price' => '5',
+        'changemail_title' => 'Change E-mail Address',
+        'changemail_description' => 'Verify your identity with your secret question, then enter a new e-mail address. A gold coin fee applies to each change.',
+        'vote_enabled' => '1',
+        'vote_title' => 'Vote',
+        'vote_description' => 'Earn silver coins by voting on partner sites. Spend your coins in the store and account services.',
+        'items_refund_enabled' => '1',
+        'forums_enabled' => '1',
     );
+}
+
+function warcry_vote_enabled()
+{
+    return warcry_account_module_enabled('vote');
+}
+
+function warcry_forums_enabled()
+{
+    return warcry_account_module_enabled('forums');
 }
 
 function warcry_account_modules_ensure_table()

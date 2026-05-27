@@ -299,6 +299,16 @@ BODY, HTML {
 		#header a.logo:hover p {
 			opacity:1; visibility:visible; transition-delay:0s; -moz-transition-delay:0s; -webkit-transition-delay:0s;
 			}
+
+		#header a.logo.wc-header-bar__logo--custom .wc-logo__img {
+			display: block;
+			max-width: 287px;
+			max-height: 75px;
+			width: auto;
+			height: auto;
+			object-fit: contain;
+			margin: 0 auto;
+		}
 		
 		/* TOP NAVIGATION */
 		#header .top-navigation {

@@ -29,9 +29,109 @@ function support_ticket_status_name($status)
 	}
 }
 
+function support_ticket_status_class($status)
+{
+	switch ((int)$status)
+	{
+		case ST_STATUS_OPEN: return 'is-open';
+		case ST_STATUS_WAITING: return 'is-waiting';
+		case ST_STATUS_ANSWERED: return 'is-answered';
+		case ST_STATUS_CLOSED: return 'is-closed';
+		default: return 'is-unknown';
+	}
+}
+
+function support_ticket_category_class($category)
+{
+	switch ((int)$category)
+	{
+		case ST_CAT_ACCOUNT: return 'cat-account';
+		case ST_CAT_BILLING: return 'cat-billing';
+		case ST_CAT_TECHNICAL: return 'cat-technical';
+		case ST_CAT_OTHER: return 'cat-other';
+		default: return 'cat-other';
+	}
+}
+
 function support_ticket_valid_categories()
 {
 	return array(ST_CAT_ACCOUNT, ST_CAT_BILLING, ST_CAT_TECHNICAL, ST_CAT_OTHER);
+}
+
+function support_ticket_avatar_url($accountRow)
+{
+	if (!$accountRow || !is_array($accountRow))
+	{
+		return './resources/avatars/rookie_avatar_1.jpg';
+	}
+
+	if (defined('AVATAR_TYPE_UPLOAD') && (int)$accountRow['avatarType'] === AVATAR_TYPE_UPLOAD && !empty($accountRow['avatar']))
+	{
+		return $accountRow['avatar'];
+	}
+
+	try
+	{
+		$gallery = new AvatarGallery();
+		$avatar = $gallery->get((int)$accountRow['avatar']);
+		if ($avatar)
+		{
+			return './resources/avatars/' . $avatar->string();
+		}
+	}
+	catch (Exception $e)
+	{
+	}
+
+	return './resources/avatars/rookie_avatar_1.jpg';
+}
+
+function support_ticket_message_author_name($msg, $viewerAccountId = 0)
+{
+	$isStaff = ((int)$msg['is_staff'] === 1);
+	$name = isset($msg['displayName']) ? trim((string)$msg['displayName']) : '';
+
+	if ($isStaff)
+	{
+		return $name !== '' ? $name : __('support.staff');
+	}
+
+	if ($name !== '')
+	{
+		return $name;
+	}
+
+	if ((int)$msg['account'] === (int)$viewerAccountId)
+	{
+		return __('support.you');
+	}
+
+	return __('support.you');
+}
+
+function support_ticket_message_author_role($msg, $viewerAccountId = 0)
+{
+	if ((int)$msg['is_staff'] === 1)
+	{
+		if (isset($msg['rank']) && $msg['rank'] !== '' && $msg['rank'] !== null)
+		{
+			return (new UserRank($msg['rank']))->string();
+		}
+
+		return __('support.staff');
+	}
+
+	if (isset($msg['rank']) && $msg['rank'] !== '' && $msg['rank'] !== null)
+	{
+		return (new UserRank($msg['rank']))->string();
+	}
+
+	if ((int)$msg['account'] === (int)$viewerAccountId)
+	{
+		return __('support.you');
+	}
+
+	return '';
 }
 
 function support_ticket_ensure_tables($DB)

@@ -210,6 +210,18 @@ function warcry_lang_js()
 		'status.unknown',
 		'search.title',
 		'search.placeholder',
+		'boosts.err.no_selection',
+		'boosts.err.unexpected',
+		'levels.summary_empty',
+		'levels.gold_coins_short',
+		'levels.err.no_character',
+		'levels.err.no_package',
+		'faction.summary_empty',
+		'faction.gold_coins_short',
+		'faction.faction_alliance',
+		'faction.faction_horde',
+		'faction.err.no_character',
+		'faction.err.insufficient_balance',
 	);
 
 	$out = array();

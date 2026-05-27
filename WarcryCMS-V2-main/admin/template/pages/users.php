@@ -8,6 +8,51 @@ function wa_status_class($v){ return $v === 'active' ? 'green' : ($v === 'pendin
 function wa_class_name($id){ $m=array(1=>'Warrior',2=>'Paladin',3=>'Hunter',4=>'Rogue',5=>'Priest',6=>'Death Knight',7=>'Shaman',8=>'Mage',9=>'Warlock',11=>'Druid'); return isset($m[(int)$id])?$m[(int)$id]:'Class '.(int)$id; }
 function wa_race_name($id){ $m=array(1=>'Human',2=>'Orc',3=>'Dwarf',4=>'Night Elf',5=>'Undead',6=>'Tauren',7=>'Gnome',8=>'Troll',10=>'Blood Elf',11=>'Draenei'); return isset($m[(int)$id])?$m[(int)$id]:'Race '.(int)$id; }
 function wa_col_exists($pdo,$table,$col){ try { if(!preg_match('/^[A-Za-z0-9_]+$/',$table) || !preg_match('/^[A-Za-z0-9_]+$/',$col)) return false; $sql="SHOW COLUMNS FROM `".$table."` LIKE ".$pdo->quote($col); $q=$pdo->query($sql); return ($q && $q->rowCount()>0); } catch(Exception $e){ return false; } }
+function wa_account_columns($pdo){
+    static $cols = null;
+    if ($cols !== null) return $cols;
+    $cols = array();
+    try {
+        $q = $pdo->query('SHOW COLUMNS FROM `account`');
+        while ($q && ($r = $q->fetch(PDO::FETCH_ASSOC))) {
+            $cols[strtolower($r['Field'])] = $r['Field'];
+        }
+    } catch (Exception $e) {}
+    return $cols;
+}
+function wa_account_select_sql($pdo, $wanted){
+    $avail = wa_account_columns($pdo);
+    $parts = array();
+    foreach ($wanted as $col) {
+        $key = strtolower($col);
+        if (isset($avail[$key])) $parts[] = '`'.$avail[$key].'`';
+    }
+    if (!$parts) $parts = array('`id`', '`username`');
+    return implode(', ', array_unique($parts));
+}
+function wa_ensure_cms_row($DB, $authRow){
+    $cmsStmt = $DB->prepare("SELECT `id`, `displayName`, `silver`, `gold`, `rank` AS `cms_rank`, `status` AS `cms_status`, `reg_ip`, `last_ip`, `selected_realm` FROM `account_data` WHERE `id` = :id LIMIT 1");
+    $cmsStmt->execute(array(':id' => $authRow['id']));
+    $cms = $cmsStmt->fetch();
+    if ($cms) return $cms;
+    $ip = !empty($authRow['last_ip']) ? $authRow['last_ip'] : '0.0.0.0';
+    $ins = $DB->prepare("INSERT IGNORE INTO `account_data`
+        (`id`,`displayName`,`silver`,`gold`,`cooldowns`,`socialData`,`birthday`,`gender`,`country`,`secretQuestion`,`secretAnswer`,`avatar`,`avatarType`,`rank`,`last_ip`,`admin_last_ip`,`reg_ip`,`last_login`,`last_login2`,`admin_last_login`,`admin_last_login2`,`status`,`event`,`salt`,`selected_realm`,`bt_milestone`)
+        VALUES (:id,:displayName,0,0,'','','','', 'US',0,'','',0,0,:ip,'0.0.0.0',:ip,NOW(),NOW(),NOW(),NOW(),'active','NONE',SHA1(CONCAT(RAND(),NOW(),:saltName)),1,0)");
+    $ins->execute(array(':id'=>$authRow['id'], ':displayName'=>$authRow['username'], ':saltName'=>$authRow['username'], ':ip'=>$ip));
+    return array('id'=>$authRow['id'], 'displayName'=>$authRow['username'], 'silver'=>0, 'gold'=>0, 'cms_rank'=>0, 'cms_status'=>'active', 'reg_ip'=>$ip, 'last_ip'=>$ip, 'selected_realm'=>1);
+}
+function wa_char_count($CORE, $realmId, $accountId){
+    try {
+        $rdb = $CORE->RealmDatabaseConnection((int)$realmId);
+        if (!($rdb instanceof PDO)) return 0;
+        $cq = $rdb->prepare("SELECT COUNT(*) FROM `characters` WHERE `account`=:id");
+        $cq->execute(array(':id' => (int)$accountId));
+        return (int)$cq->fetchColumn();
+    } catch (Throwable $e) {
+        return 0;
+    }
+}
 
 $view = isset($_GET['view']) ? $_GET['view'] : 'list';
 $account = isset($_GET['uid']) ? (int)$_GET['uid'] : 0;
@@ -15,36 +60,67 @@ $realm = isset($_GET['realm']) ? (int)$_GET['realm'] : 1;
 if (!isset($realms_config[$realm])) { $realm = 1; }
 
 $search = isset($_GET['q']) ? trim($_GET['q']) : '';
-$params = array();
-$where = '';
-if ($search !== '') {
-    $where = "WHERE username LIKE :q OR email LIKE :q OR id = :id";
-    $params[':q'] = '%'.$search.'%';
-}
-
+$listError = '';
 $rows = array();
 if ($view === 'list') {
-    $sql = "SELECT id, username, email, joindate, last_ip, last_login, online, expansion, locked, mutetime FROM `account` $where ORDER BY id DESC LIMIT 300";
-    $stmt = $AUTH_DB->prepare($sql);
-    if ($search !== '') { $stmt->bindValue(':q', '%'.$search.'%', PDO::PARAM_STR); $stmt->bindValue(':id', (int)$search, PDO::PARAM_INT); }
-    $stmt->execute();
-    $authRows = $stmt->fetchAll();
-    foreach ($authRows as $a) {
-        $cmsStmt = $DB->prepare("SELECT `id`, `displayName`, `silver`, `gold`, `rank` AS `cms_rank`, `status` AS `cms_status`, `reg_ip`, `last_ip`, `selected_realm` FROM `account_data` WHERE `id` = :id LIMIT 1");
-        $cmsStmt->execute(array(':id' => $a['id']));
-        $cms = $cmsStmt->fetch();
-        if (!$cms) {
-            $ins = $DB->prepare("INSERT IGNORE INTO `account_data`
-                (`id`,`displayName`,`silver`,`gold`,`cooldowns`,`socialData`,`birthday`,`gender`,`country`,`secretQuestion`,`secretAnswer`,`avatar`,`avatarType`,`rank`,`last_ip`,`admin_last_ip`,`reg_ip`,`last_login`,`last_login2`,`admin_last_login`,`admin_last_login2`,`status`,`event`,`salt`,`selected_realm`,`bt_milestone`)
-                VALUES (:id,:displayName,0,0,'','','','', 'US',0,'','',0,0,:ip,'0.0.0.0',:ip,NOW(),NOW(),NOW(),NOW(),'active','NONE',SHA1(CONCAT(RAND(),NOW(),:saltName)),1,0)");
-            $ins->execute(array(':id'=>$a['id'], ':displayName'=>$a['username'], ':saltName'=>$a['username'], ':ip'=>!empty($a['last_ip'])?$a['last_ip']:'0.0.0.0'));
-            $cms = array('id'=>$a['id'], 'displayName'=>$a['username'], 'silver'=>0, 'gold'=>0, 'cms_rank'=>0, 'cms_status'=>'active', 'reg_ip'=>$a['last_ip'], 'last_ip'=>$a['last_ip'], 'selected_realm'=>1);
+    try {
+        $selectCols = wa_account_select_sql($AUTH_DB, array('id', 'username', 'email', 'joindate', 'last_ip', 'last_login', 'online', 'expansion', 'locked', 'mutetime'));
+        $where = '';
+        if ($search !== '') {
+            $whereParts = array();
+            if (wa_col_exists($AUTH_DB, 'account', 'username')) $whereParts[] = '`username` LIKE :q';
+            if (wa_col_exists($AUTH_DB, 'account', 'email')) $whereParts[] = '`email` LIKE :q';
+            if (ctype_digit($search)) $whereParts[] = '`id` = :id';
+            $where = $whereParts ? 'WHERE '.implode(' OR ', $whereParts) : '';
         }
-        $gmAccess = array();
-        try { $gm=$AUTH_DB->prepare("SELECT gmlevel, RealmID FROM `account_access` WHERE `id`=:id ORDER BY RealmID ASC"); $gm->execute(array(':id'=>$a['id'])); foreach($gm->fetchAll() as $g){ $gmAccess[]=(int)$g['gmlevel'].'@'.(int)$g['RealmID']; } } catch(Exception $e) {}
-        $charCount = 0;
-        try { $rdb=$CORE->RealmDatabaseConnection((int)$cms['selected_realm']); $cq=$rdb->prepare("SELECT COUNT(*) FROM `characters` WHERE `account`=:id"); $cq->execute(array(':id'=>$a['id'])); $charCount=(int)$cq->fetchColumn(); } catch(Exception $e) {}
-        $rows[] = array_merge($a, array('displayName'=>$cms['displayName'], 'silver'=>$cms['silver'], 'gold'=>$cms['gold'], 'rank'=>(int)$cms['cms_rank'], 'status'=>$cms['cms_status'], 'reg_ip'=>$cms['reg_ip'], 'selected_realm'=>$cms['selected_realm'], 'gm_access'=>implode(', ', $gmAccess), 'char_count'=>$charCount));
+        $sql = "SELECT $selectCols FROM `account` $where ORDER BY `id` DESC LIMIT 300";
+        $stmt = $AUTH_DB->prepare($sql);
+        if ($search !== '') {
+            if (wa_col_exists($AUTH_DB, 'account', 'username') || wa_col_exists($AUTH_DB, 'account', 'email')) {
+                $stmt->bindValue(':q', '%'.$search.'%', PDO::PARAM_STR);
+            }
+            if (ctype_digit($search)) $stmt->bindValue(':id', (int)$search, PDO::PARAM_INT);
+        }
+        if (!$stmt->execute()) {
+            $info = $stmt->errorInfo();
+            throw new RuntimeException(!empty($info[2]) ? $info[2] : 'Auth database query failed.');
+        }
+        $authRows = $stmt->fetchAll();
+        $cmsById = array();
+        if ($authRows) {
+            $ids = array();
+            foreach ($authRows as $authRow) { $ids[] = (int)$authRow['id']; }
+            if ($ids) {
+                $placeholders = implode(',', array_fill(0, count($ids), '?'));
+                $cmsBatch = $DB->prepare("SELECT `id`, `displayName`, `silver`, `gold`, `rank` AS `cms_rank`, `status` AS `cms_status`, `reg_ip`, `last_ip`, `selected_realm` FROM `account_data` WHERE `id` IN ($placeholders)");
+                $cmsBatch->execute($ids);
+                while ($cmsRow = $cmsBatch->fetch()) {
+                    $cmsById[(int)$cmsRow['id']] = $cmsRow;
+                }
+            }
+        }
+        foreach ($authRows as $a) {
+            $cms = isset($cmsById[(int)$a['id']]) ? $cmsById[(int)$a['id']] : wa_ensure_cms_row($DB, $a);
+            $gmAccess = array();
+            try {
+                $gm = $AUTH_DB->prepare("SELECT gmlevel, RealmID FROM `account_access` WHERE `id`=:id ORDER BY RealmID ASC");
+                $gm->execute(array(':id'=>$a['id']));
+                foreach ($gm->fetchAll() as $g) { $gmAccess[] = (int)$g['gmlevel'].'@'.(int)$g['RealmID']; }
+            } catch (Throwable $e) {}
+            $rows[] = array_merge($a, array(
+                'displayName' => $cms['displayName'],
+                'silver' => $cms['silver'],
+                'gold' => $cms['gold'],
+                'rank' => (int)$cms['cms_rank'],
+                'status' => $cms['cms_status'],
+                'reg_ip' => $cms['reg_ip'],
+                'selected_realm' => $cms['selected_realm'],
+                'gm_access' => implode(', ', $gmAccess),
+                'char_count' => wa_char_count($CORE, $cms['selected_realm'], $a['id']),
+            ));
+        }
+    } catch (Throwable $e) {
+        $listError = 'Could not load users: '.$e->getMessage();
     }
 }
 
@@ -63,18 +139,21 @@ if ($view === 'manage' && $account > 0) {
     }
     try {
         $rdb = $CORE->RealmDatabaseConnection($realm);
-        $cols = "guid,name,level,race,class,gender,money,online,totaltime,totalKills,map,position_x,position_y,position_z";
-        $charQ = $rdb->prepare("SELECT $cols FROM `characters` WHERE `account`=:id ORDER BY level DESC, name ASC");
-        $charQ->execute(array(':id'=>$account));
-        $characters = $charQ->fetchAll();
-    } catch(Exception $e) { $characters = array(); }
+        if ($rdb instanceof PDO) {
+            $cols = "guid,name,level,race,class,gender,money,online,totaltime,totalKills,map,position_x,position_y,position_z";
+            $charQ = $rdb->prepare("SELECT $cols FROM `characters` WHERE `account`=:id ORDER BY level DESC, name ASC");
+            $charQ->execute(array(':id'=>$account));
+            $characters = $charQ->fetchAll();
+        }
+    } catch (Throwable $e) { $characters = array(); }
 }
 ?>
 <nav id="secondary" class="disable-tabbing"><ul><li class="<?php echo $view==='list'?'current':''; ?>"><a href="index.php?page=users">Users</a></li><?php if($view==='manage' && $account): ?><li class="current"><a href="#manage">Manage User</a></li><?php endif; ?></ul></nav>
 <section id="content"><div class="tab" id="maintab">
 <?php if ($msg = $ERRORS->successPrint(array('manage_user'))) { echo $msg; } if ($err = $ERRORS->DoPrint(array('manage_user'))) { echo $err; } ?>
 <?php if ($view === 'list'): ?>
-  <div class="wc-page-title"><div><h2>User Management</h2><p>Manage CMS profiles, account access, credits, DP/VP currency, status and connected characters.</p></div><span class="pill green">Full Manager</span></div>
+  <div class="wc-page-title"><div><h2>User Management</h2><p>Manage CMS profiles, account access, credits, DP/VP currency, status and connected characters.</p><?php if ($rows): ?><p><small><?php echo count($rows); ?> account(s) loaded</small></p><?php endif; ?></div><span class="pill green">Full Manager</span></div>
+  <?php if ($listError): ?><div class="notice"><?php echo wa_u($listError); ?></div><?php endif; ?>
   <form method="get" class="admin-card wc-searchbar">
     <input type="hidden" name="page" value="users">
     <input type="text" name="q" value="<?php echo wa_u($search); ?>" placeholder="Search by account, email or ID">
@@ -82,7 +161,7 @@ if ($view === 'manage' && $account > 0) {
     <a class="button secondary" href="index.php?page=users">Reset</a>
   </form>
   <div class="wc-table-card">
-  <table class="datatable wc-user-table">
+  <table class="wc-user-table">
     <thead><tr><th>ID</th><th>Account</th><th>Display</th><th>Rank</th><th>Currency</th><th>Characters</th><th>GM</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): $rank = class_exists('UserRank') ? new UserRank((int)$r['rank']) : null; ?>

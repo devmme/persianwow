@@ -2,20 +2,157 @@
 
 (function($)
 {
+	function storeAjaxUrl(phase)
+	{
+		var base = (typeof $BaseURL !== 'undefined' && $BaseURL) ? $BaseURL : '';
+		return base + '/ajax.php?phase=' + phase;
+	}
+
+	function storeToggleEmptyState(showEmpty)
+	{
+		var empty = $('#store-empty-state');
+		if (empty.length < 1)
+		{
+			return;
+		}
+		if (showEmpty)
+		{
+			empty.show();
+			$('#store-item-container').hide();
+		}
+		else
+		{
+			empty.hide();
+			$('#store-item-container').show();
+		}
+	}
+
+	function storeContainer()
+	{
+		return $('#store-item-container');
+	}
+
+	function storeDataAttr(element, key)
+	{
+		var el = $(element);
+		var value = el.attr('data-' + key);
+		if (typeof value === 'undefined' || value === null || value === '')
+		{
+			return undefined;
+		}
+		return value;
+	}
+
+	function storeEnsureReady()
+	{
+		var $store = storeContainer();
+		if ($store.length < 1)
+		{
+			return null;
+		}
+		if (typeof $store.data('WarcryStore') === 'undefined')
+		{
+			$store.WarcryStore({});
+		}
+		return $store;
+	}
+
+	function storeReadItemData(trigger)
+	{
+		var item = $(trigger).closest('li.store-clickable-item');
+		if (item.length < 1)
+		{
+			return null;
+		}
+		return {
+			itemId: storeDataAttr(item, 'item-id'),
+			entry: storeDataAttr(item, 'entry'),
+			name: storeDataAttr(item, 'name'),
+			storeItem: storeDataAttr(item, 'order'),
+			icon: storeDataAttr(item, 'icon'),
+			quality: storeDataAttr(item, 'quality')
+		};
+	}
+
+	function storeItemRow(storeItem)
+	{
+		var row = $('#store-item-' + storeItem);
+		if (row.length < 1)
+		{
+			row = $('li.store-clickable-item[data-order="' + storeItem + '"]');
+		}
+		return row;
+	}
+
+	function storeLoadingBarState(state)
+	{
+		var loader = $('#store_loading');
+		if (loader.length && typeof loader.LoadingBar === 'function')
+		{
+			loader.LoadingBar(state);
+		}
+	}
+
+	function storeBindCartHandlers()
+	{
+		if (storeBindCartHandlers.bound)
+		{
+			return;
+		}
+		storeBindCartHandlers.bound = true;
+
+		$(document).off('click.warcryStoreCart', '#store-item-container .store-add-to-cart')
+			.on('click.warcryStoreCart', '#store-item-container .store-add-to-cart', function(ev)
+			{
+				ev.preventDefault();
+				ev.stopPropagation();
+
+				var $store = storeEnsureReady();
+				if (!$store)
+				{
+					return false;
+				}
+
+				var data = storeReadItemData(this);
+				if (!data)
+				{
+					return false;
+				}
+
+				$store.WarcryStore('shoppingCart').add(data);
+				return false;
+			});
+
+		$(document).off('click.warcryStoreBox', '#store-item-container li.store-clickable-item .item-cont, #store-item-container li.store-clickable-item .wc-store-item__card')
+			.on('click.warcryStoreBox', '#store-item-container li.store-clickable-item .item-cont, #store-item-container li.store-clickable-item .wc-store-item__card', function(ev)
+			{
+				if ($(ev.target).closest('.store-add-to-cart, .item-price-coins, .wc-store-item__price').length)
+				{
+					return;
+				}
+				$(this).closest('li.store-clickable-item').find('.store-add-to-cart:first').trigger('click');
+				return false;
+			});
+	}
+	storeBindCartHandlers.bound = false;
+
 	var methods =
 	{
 		defaults :
 		{
 			currentPage: 0,
 			totalPages: 0,
-			perPage: 6,
+			perPage: 12,
 			totalRecords: 0,
 			realm: 1,
 			source: 'old',
+			legacy: false,
+			paginationOf: 'of',
 			filter: 
 			{
 				search: '',
 				quality: '-1',
+				category: '0',
 			},
 			isLoading: false,
 			cartItems: new Array(),
@@ -46,13 +183,13 @@
 			{
 				$this.data('WarcryStore', {config: null});
 
-				//merge the defaults with the passed config				
-				$this.data('WarcryStore').config = $.extend({}, methods.defaults, config);
+				//merge the defaults with the passed config
+				$this.data('WarcryStore').config = $.extend({}, methods.defaults, options);
 			}
 			else
 			{
 				//merge the old config with the passed one
-				$this.data('WarcryStore').config = $.extend({}, $this.data('WarcryStore').config, config);
+				$this.data('WarcryStore').config = $.extend({}, $this.data('WarcryStore').config, options);
 			}
 		
 			var config = $this.data('WarcryStore').config;
@@ -85,6 +222,14 @@
 			if (typeof options.source != 'undefined')
 			{			
 			  	config.source = options.source;
+			}
+			if (typeof options.legacy != 'undefined')
+			{
+				config.legacy = options.legacy;
+			}
+			if (typeof options.paginationOf != 'undefined')
+			{
+				config.paginationOf = options.paginationOf;
 			}
 			
 			//first page
@@ -121,49 +266,74 @@
 				return false;
 			});
 
-			// Add-to-cart is handled directly from the store item markup.
-			// This prevents Wowhead tooltip links from stealing the click.
-			$this.off('click.storeAddDirect').on('click.storeAddDirect', '.store-add-to-cart', function(ev)
-			{
-				ev.preventDefault();
-				ev.stopPropagation();
-				var item = $(this).closest('li.store-clickable-item');
-				if (item.length < 1) { return false; }
-				$this.WarcryStore('shoppingCart').add({
-					itemId: item.data('item-id'),
-					entry: item.data('entry'),
-					name: item.data('name'),
-					storeItem: item.data('order'),
-					icon: item.data('icon'),
-					quality: item.data('quality')
-				});
-				return false;
-			});
-
-			$this.off('click.storeAddBox').on('click.storeAddBox', 'li.store-clickable-item div#item-cont', function(ev)
-			{
-				if ($(ev.target).closest('.item-price-coins').length) { return; }
-				$(this).closest('li.store-clickable-item').find('.store-add-to-cart:first').trigger('click');
-				return false;
-			});
+			storeBindCartHandlers();
 			
+			function storeReadFilters()
+			{
+				var $quality = '-1';
+				var $category = '0';
+				var qSel = $('#store-quality-select').find('option:selected');
+				if (qSel.length > 0)
+				{
+					$quality = qSel.val();
+				}
+				var cSel = $('#store-category-select').find('option:selected');
+				if (cSel.length > 0)
+				{
+					$category = cSel.val();
+				}
+				return {
+					search: $('#store-search-input').val(),
+					quality: $quality,
+					category: $category
+				};
+			}
+
+			function storeUpdateFiltersFooter()
+			{
+				var filter = storeReadFilters();
+				var active = (filter.search && filter.search.length > 0)
+					|| filter.quality !== '-1'
+					|| filter.category !== '0';
+				var $footer = $('#store-filters-footer');
+				if ($footer.length)
+				{
+					if (active)
+					{
+						$footer.removeAttr('hidden');
+					}
+					else
+					{
+						$footer.attr('hidden', 'hidden');
+					}
+				}
+			}
+
 			//bind the on submit event for the search
 			$('#store-search-form').on('submit', function()
 			{
-				var $search = $('#store-search-input').val();
-				var $quality = '-1';
-						
-				//check the correct quality
-				var selected = $('#store-quality-select').find('option:selected');
-				if (selected.length > 0)
-				{
-					$quality = selected.val();
-				}
-												
-				$this.WarcryStore('applyFilter', { search: $search, quality: $quality });
-						
+				$this.WarcryStore('applyFilter', storeReadFilters());
+				storeUpdateFiltersFooter();
 				return false;
 			});
+
+			$('#store-category-select, #store-quality-select').on('change', function()
+			{
+				$this.WarcryStore('applyFilter', storeReadFilters());
+				storeUpdateFiltersFooter();
+			});
+
+			$('#store-filters-clear').on('click', function(ev)
+			{
+				ev.preventDefault();
+				$('#store-search-input').val('');
+				$('#store-quality-select').val('-1');
+				$('#store-category-select').val('0');
+				$this.WarcryStore('applyFilter', storeReadFilters());
+				storeUpdateFiltersFooter();
+			});
+
+			storeUpdateFiltersFooter();
 			
 			//bind the on submit event for the completion form
 			$('#store-complete-form').on('submit', function()
@@ -185,8 +355,8 @@
 				else
 				{
 					var select = $(this).find('select[name="character"]');
-					//check if character is selected
-					if (select.children('option[selected="selected"]').val().length == 0)
+					var selectedVal = $.trim(select.val() || '');
+					if (selectedVal === '' || select.prop('disabled'))
 					{
 						$.fn.WarcryAlertBox('open', '<p>Unable to proceed, please select a character.</p>');
 						return false;
@@ -234,31 +404,46 @@
 			{			
 			  	config.source = options.source;
 			}
+			if (typeof options.legacy != 'undefined')
+			{
+				config.legacy = options.legacy;
+			}
+			if (typeof options.paginationOf != 'undefined')
+			{
+				config.paginationOf = options.paginationOf;
+			}
 		},
 		
 		startLoading : function()
 		{
-			//check if the item container is visible
-			if ($('#store-item-container').css('display') == 'block')
+			var loader = $('#store_loading');
+			var hasBar = loader.length && typeof loader.LoadingBar === 'function';
+
+			var showLoader = function()
 			{
-				$('#store-item-container').fadeOut('fast', function()
+				if (hasBar)
 				{
-					$('#store_loading').LoadingBar('restart');
-					$('#store_loading').LoadingBar('state1');
-					$('#store_loading').fadeIn('slow', function()
+					loader.LoadingBar('restart');
+					loader.LoadingBar('state1');
+					loader.fadeIn('slow', function()
 					{
 						WarcryQueue('STORE').goNext();
 					});
-				});
+				}
+				else
+				{
+					loader.show();
+					WarcryQueue('STORE').goNext();
+				}
+			};
+
+			if ($('#store-item-container').css('display') == 'block')
+			{
+				$('#store-item-container').fadeOut('fast', showLoader);
 			}
 			else
 			{
-				$('#store_loading').LoadingBar('restart');
-				$('#store_loading').LoadingBar('state1');
-				$('#store_loading').fadeIn('slow', function()
-				{
-					WarcryQueue('STORE').goNext();
-				});
+				showLoader();
 			}
 		},
 		
@@ -292,11 +477,12 @@
 				
 				//get the page data	
 				$.get(
-					"ajax.php?phase=3",
+					storeAjaxUrl(3),
 					{
 						perPage: $config.perPage,
 						search: $filter.search,
 						quality: $filter.quality,
+						category: $filter.category,
 					},
 					function(data)
 					{
@@ -312,7 +498,8 @@
 							filter: 
 							{
 								search: $filter.search, 
-								quality: $filter.quality 
+								quality: $filter.quality,
+								category: $filter.category
 							}
 						});
 						
@@ -391,12 +578,14 @@
 			{
 				//get the page data	
 				$.get(
-					"ajax.php?phase=2",
+					storeAjaxUrl(2),
 					{
 						page: $page,
 						perPage: $config.perPage,
 						search: $config.filter.search,
 						quality: $config.filter.quality,
+						category: $config.filter.category,
+						legacy: $config.legacy ? 1 : 0,
 					},
 					function(data)
 					{
@@ -409,10 +598,12 @@
 						//check the count
 						if (parseInt(count) == 0)
 						{
-							$this.html('<p class="noresults">There are no items.</p>');
+							$this.html('');
+							storeToggleEmptyState(true);
 						}
 						else
-						{				
+						{
+							storeToggleEmptyState(false);
 							//loop the items
 							list.find('item').each(function(i, e)
 							{
@@ -435,13 +626,24 @@
 						//queue the loading hide
 						WarcryQueue('STORE').add(function()
 						{
-							$('#store_loading').fadeOut('slow', function()
+							var hideLoader = function()
 							{
-								//fade in the item list
-								$('#store-item-container').fadeIn('slow');
-								//define that we are no longer loading
+								if (parseInt(count) > 0)
+								{
+									$('#store-item-container').fadeIn('slow');
+								}
 								$config.isLoading = false;
-							});
+							};
+
+							if ($('#store_loading').length && typeof $('#store_loading').LoadingBar === 'function' && $('#store_loading').is(':visible'))
+							{
+								$('#store_loading').fadeOut('slow', hideLoader);
+							}
+							else
+							{
+								$('#store_loading').hide();
+								hideLoader();
+							}
 						});
 						
 						//run the queue
@@ -472,7 +674,11 @@
 			var nextBtn = $('#pagination-nav-next', cont);
 			var lastBtn = $('#pagination-nav-last', cont);
 			var info = $('#pages', cont);
-			var offset = Math.ceil((parseInt(page) - 1) * $config.perPage);
+			var offset = (parseInt(page, 10) - 1) * parseInt($config.perPage, 10);
+			var pageCount = parseInt(count, 10);
+			var totalRecords = parseInt($config.totalRecords, 10);
+			var rangeStart = totalRecords > 0 ? offset + 1 : 0;
+			var rangeEnd = totalRecords > 0 ? Math.min(offset + pageCount, totalRecords) : 0;
 			
 			//if it's not the first load
 			if ($('#store-pagination').css('display') != 'none')
@@ -542,7 +748,7 @@
 				//update the info pane
 				info.empty();
 					if (leftSep) { $('<p>').html('|&nbsp;&nbsp;').appendTo(info); }
-					info.append(document.createTextNode(offset + '-' + (parseInt(offset, 10) + parseInt(count, 10)) + ' of ' + $config.totalRecords));
+					info.append(document.createTextNode(rangeStart + '-' + rangeEnd + ' ' + ($config.paginationOf || 'of') + ' ' + totalRecords));
 					if (rightSep) { $('<p>').html('&nbsp;&nbsp;|').appendTo(info); }
 				
 				//continue the queue
@@ -598,8 +804,7 @@
 			});
 					
 			$.get(
-				//$DBURL + "/ajax.php?item=" + $entry + "&json",
-				"ajax.php?phase=1",
+				storeAjaxUrl(1),
 				{
 					entry: $entry,
 					source: 'old',
@@ -657,10 +862,16 @@
 						itemInfo += subclass;
 					}
 								
-					//set the icon border color
+					//set the icon border color (legacy layout)
 					element.children('div#item-cont').addClass(quality.toLowerCase());
 					//set the icon
-					$('.item-ico a#icon', element).css('background', 'url(https://wow.zamimg.com/images/wow/icons/large/' + icon.toLowerCase() + '.jpg)');
+					var iconUrl = 'url(https://wow.zamimg.com/images/wow/icons/large/' + icon.toLowerCase() + '.jpg)';
+					element.find('.wc-store-item__icon-link, .item-ico a').first().css({
+						'background-image': iconUrl,
+						'background-size': 'cover',
+						'background-position': 'center',
+						'background-repeat': 'no-repeat'
+					});
 					//set the name
 					$('.item-info p', element).html(name);
 					//set the item info without overlaying the item name
@@ -668,12 +879,17 @@
 					
 					var $name = name;
 					var $icon = icon.toLowerCase();
-					var $quality = quality.toLowerCase();
+					var qualityKey = 'q' + parseInt(data.quality, 10);
+					if (isNaN(parseInt(data.quality, 10)))
+					{
+						qualityKey = quality.toLowerCase();
+					}
 
 					//Keep data attributes fresh for the direct add-to-cart handler bound in init.
 					element.attr('data-name', $name);
 					element.attr('data-icon', $icon);
-					element.attr('data-quality', $quality);
+					element.attr('data-quality', qualityKey);
+					element.find('.item-ico').removeClass('q0 q1 q2 q3 q4 q5 q7 poor common uncommon rare epic legendary artifact heirloom').addClass(qualityKey);
 					element.attr('data-item-id', $itemId);
 					element.attr('data-entry', $entry);
 					element.attr('data-order', $storeItem);
@@ -682,19 +898,19 @@
 					//handle the loading animation
 					if (typeof $lastRecord != 'undefined' && $storeItem == $lastRecord)
 					{
-						$('#store_loading').LoadingBar('state4');
+						storeLoadingBarState('state4');
 					}
 					else if ($storeItem == 2)
 					{
-						$('#store_loading').LoadingBar('state2');
+						storeLoadingBarState('state2');
 					}
 					else if ($storeItem == 4)
 					{
-						$('#store_loading').LoadingBar('state3');
+						storeLoadingBarState('state3');
 					}
 					else if ($storeItem == 6)
 					{
-						$('#store_loading').LoadingBar('state4');
+						storeLoadingBarState('state4');
 					}
 					
 					//run the queue
@@ -706,7 +922,18 @@
 		shoppingCart : function()
 		{
 			var $this = $(this);
-			var $config = $this.data('WarcryStore').config;
+			var state = $this.data('WarcryStore');
+			if (!state || !state.config)
+			{
+				return {
+					add: function() {},
+					remove: function() {},
+					empty: function() {},
+					selectCurreny: function() {},
+					updateTotal: function() {}
+				};
+			}
+			var $config = state.config;
 			var items = $config.cartItems;
 			var cartElement = $('#store-shopping-cart');
 			var $totalAmount = $config.cartTotalAmount;
@@ -720,22 +947,25 @@
 				var $icon = data.icon;
 				var $quality = data.quality;
 				
+				if (!$storeItem || !$entry || !$name)
+				{
+					return false;
+				}
+				
 				//set default prices
 				data.gold = 0;
 				data.silver = 0;
 														
-				//remove the cart is empty message
+				cartElement.find('.wc-store-cart__empty').remove();
 				if (items.length == 0)
 				{
-					cartElement.html('');
-					//fadeIn the Empty Cart button
 					$('#store-empty-cart-btn').fadeIn('slow');
 				}
 				
 				var $cartItemId = $config.cartLastItemId + 1;
-											
-				var $silver = $('#store-price-silver', '#store-item-' + $storeItem);
-				var $gold = $('#store-price-gold', '#store-item-' + $storeItem);
+				var row = storeItemRow($storeItem);
+				var $silver = row.find('#store-price-silver');
+				var $gold = row.find('#store-price-gold');
 				
 				var $silverHTML = '';
 				var $goldHTML = '';
@@ -763,14 +993,15 @@
 				}
 								
 				//append the new item HTML
-				cartElement.append(
-					'<ul class="selected-item-row" id="cart-item-'+ $cartItemId +'" style="display: none;">' +
-                    	'<li class="sitem-icon" id="'+ $quality +'"><a href="#" data-oldhref="http://old.wowhead.com/item='+ $entry +'" rel="item='+ $entry +'"><span style="background-image:url(\'https://wow.zamimg.com/images/wow/icons/large/'+ $icon +'.jpg\')"></span></a></li>' +
-                        '<li class="sitem-name">'+ $name +'</li>' +
-                        '<li class="sitem-s-coins">'+ $silverHTML +'</li>' +
-                        '<li class="sitem-g-coins">'+ $goldHTML +'</li>' +
-                        '<li class="remove"><a href="#">Remove</a></li>' +
-                  	'</ul>');
+				var $cartRow = $(
+					'<div class="wc-store-cart-item" id="cart-item-'+ $cartItemId +'">' +
+						'<div class="wc-store-cart-item__icon sitem-icon '+ $quality +'"><a href="#" rel="item='+ $entry +'"><span style="background-image:url(\'https://wow.zamimg.com/images/wow/icons/large/'+ $icon +'.jpg\')"></span></a></div>' +
+						'<div class="wc-store-cart-item__name sitem-name">'+ $name +'</div>' +
+						'<div class="wc-store-cart-item__price sitem-s-coins">'+ $silverHTML +'</div>' +
+						'<div class="wc-store-cart-item__price sitem-g-coins">'+ $goldHTML +'</div>' +
+						'<div class="wc-store-cart-item__remove remove"><a href="#" aria-label="Remove">×</a></div>' +
+					'</div>');
+				cartElement.append($cartRow);
 								
 				//bind the coins handlers
 				if ($silver.length > 0)
@@ -815,11 +1046,11 @@
 				//update the total amount
 				$this.WarcryStore('shoppingCart').updateTotal();
 				
-				//fade in the item
-				$('#cart-item-'+ $cartItemId).fadeIn('slow');
+				//fade in without breaking the grid layout
+				$cartRow.css('opacity', 0).animate({opacity: 1}, 400);
 				
 				//update the last item id in the cart
-				$config.cartLastItemId = $cartItemId;				
+				$config.cartLastItemId = $cartItemId;
 			};
 			
 			var remove = function(cartItemId)
@@ -850,8 +1081,12 @@
 						//check if there are no more items in the cart
 						if (items.length == 0)
 						{
-							cartElement.append('<p>The cart is empty.</p>');
-							//fadeOut the Empty Cart button
+							cartElement.html(
+								'<div class="wc-store-cart__empty">' +
+									'<span class="wc-store-cart__empty-icon" aria-hidden="true">🛒</span>' +
+									'<p>' + (cartElement.data('emptyText') || 'The cart is empty.') + '</p>' +
+								'</div>'
+							);
 							$('#store-empty-cart-btn').fadeOut('slow');
 						}
 					});
@@ -879,10 +1114,14 @@
 				$('#store-empty-cart-btn').fadeOut('slow');
 				
 				//fadeOut the items
-				$('ul', cartElement).fadeOut('slow', function()
+				$('.wc-store-cart-item', cartElement).fadeOut('slow', function()
 				{
-					//null the HTML
-					cartElement.html('<p>The cart is empty.</p>');
+					cartElement.html(
+						'<div class="wc-store-cart__empty">' +
+							'<span class="wc-store-cart__empty-icon" aria-hidden="true">🛒</span>' +
+							'<p>' + (cartElement.data('emptyText') || 'The cart is empty.') + '</p>' +
+						'</div>'
+					);
 				});
 
 				//update the total amount
@@ -1026,7 +1265,7 @@
 			
 			//get the results
 			  $.get(
-				"ajax.php?phase=4",
+				storeAjaxUrl(4),
 				{
 					silver: $amount.silver,
 					gold: $amount.gold,
@@ -1064,7 +1303,38 @@
 					}
 				}
 			);
-		},	
+		},
+
+		hydrateItems : function()
+		{
+			var $this = $(this);
+			var $config = $this.data('WarcryStore').config;
+			var items = $this.find('li.store-clickable-item');
+			var count = items.length;
+
+			if (count < 1)
+			{
+				return;
+			}
+
+			items.each(function(index)
+			{
+				var el = $(this);
+				var order = storeDataAttr(el, 'order') || (index + 1);
+				WarcryQueue('STORE').add(function()
+				{
+					$this.WarcryStore('loadItem', {
+						itemId: storeDataAttr(el, 'item-id'),
+						entry: storeDataAttr(el, 'entry'),
+						order: order,
+						source: $config.source,
+						pageItems: count
+					});
+				});
+			});
+
+			WarcryQueue('STORE').goNext();
+		},
 	}
 	
   	$.fn.WarcryStore = function(method)
@@ -1082,5 +1352,10 @@
       		$.error( 'Method ' +  method + ' does not exist on jQuery.WarcryStore');
     	}    
   	};
+
+	$(function()
+	{
+		storeBindCartHandlers();
+	});
 
 })(jQuery);

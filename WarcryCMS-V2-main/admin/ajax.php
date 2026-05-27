@@ -25,6 +25,7 @@ $phases = array(
 	18 => 'StoreDeleteItem.php',
 	19 => 'storeItemData.php',
 	20 => 'ItemTemplateAutofill.php',
+	21 => 'StoreSetItemCategory.php',
 );
 
 if (isset($phases[$phase]))

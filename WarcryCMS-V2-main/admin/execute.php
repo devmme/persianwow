@@ -36,6 +36,8 @@ $allowed = array(
 	'wallpaper',
 	'edit_storeitem',
 	'add_storeitem',
+	'add_store_category',
+	'delete_store_category',
 	'change_user_rank',
 	'save_settings',
 	'avatars',

@@ -9,6 +9,13 @@ if (!defined('init_executes'))
 $CORE->load_CoreModule('forums.base');
 
 $CORE->loggedInOrReturn();
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+if (!warcry_forums_enabled())
+{
+	$ERRORS->NewInstance('post_topic');
+	$ERRORS->Add('The forums are currently disabled.');
+	$ERRORS->Check('/forums.php');
+}
 
 //setup new instance of multiple errors
 $ERRORS->NewInstance('post_topic');

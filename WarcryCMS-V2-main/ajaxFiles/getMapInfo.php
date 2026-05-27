@@ -5,7 +5,22 @@ if (!defined('init_ajax'))
 	exit;
 }
  
-$key = ((isset($_GET['key'])) ? $_GET['key'] : false);
+$key = ((isset($_GET['key'])) ? trim((string)$_GET['key']) : '');
+
+//print the doc type
+echo '<?xml version="1.0" encoding="UTF-8"?>';
+
+if (!$CURUSER->isOnline())
+{
+	echo '<error>You must be logged in.</error>';
+	exit;
+}
+
+if ($key === '')
+{
+	echo '<error>The map key is missing.</error>';
+	exit;
+}
 
 //setup the maps data class
 $MD = new MapsData();
@@ -15,9 +30,6 @@ $data = $MD->get($key);
 
 //free memory
 unset($MD);
-
-//print the doc type
-echo '<?xml version="1.0" encoding="UTF-8"?>';
 
 //check if that key is valid
 if (!$data)

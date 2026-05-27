@@ -7,6 +7,14 @@ if (!defined('init_pages'))
 
 $CORE->loggedInOrReturn();
 
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+if (!warcry_account_module_enabled('items_refund'))
+{
+	$ERRORS->NewInstance('items_refund');
+	$ERRORS->Add('The item refund module is currently disabled.');
+	$ERRORS->Check('/index.php?page=account');
+}
+
 //load the characters handling class
 $CORE->load_ServerModule('character');
 $CORE->load_CoreModule('item.refund.system');

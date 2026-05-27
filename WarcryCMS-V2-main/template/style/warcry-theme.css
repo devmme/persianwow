@@ -393,115 +393,457 @@
 }
 
 /* LTR fallback */
-html[dir="ltr"].warcry-modern #header .wc-header-bar {
+html[dir="ltr"] .warcry-modern #header .wc-header-bar {
 	flex-direction: row !important;
 	justify-content: flex-start !important;
 }
 
-html[dir="ltr"].warcry-modern .wc-nav__list {
+html[dir="ltr"] .warcry-modern .wc-nav__list {
 	direction: ltr;
 }
 
-html[dir="ltr"].warcry-modern .wc-nav__item + .wc-nav__item::before {
+html[dir="ltr"] .warcry-modern .wc-nav__item + .wc-nav__item::before {
 	right: auto;
 	left: 100%;
 }
 
-html[dir="ltr"].warcry-modern .wc-nav__sub {
+html[dir="ltr"] .warcry-modern .wc-nav__sub {
 	right: auto;
 	left: 0;
 	text-align: left;
 }
 
-html[dir="ltr"].warcry-modern .wc-nav__sub::before {
+html[dir="ltr"] .warcry-modern .wc-nav__sub::before {
 	right: auto;
 	left: 20px;
 }
 
-html[dir="ltr"].warcry-modern .wc-nav__sub a:hover {
+html[dir="ltr"] .warcry-modern .wc-nav__sub a:hover {
 	padding-right: 18px;
 	padding-left: 22px;
 }
 
-html[dir="ltr"].warcry-modern .wc-nav {
+html[dir="ltr"] .warcry-modern .wc-nav {
 	margin: 23px 0 0 10px;
 }
 
-html[dir="ltr"].warcry-modern #header .wc-nav__logo {
+html[dir="ltr"] .warcry-modern #header .wc-nav__logo {
 	padding: 0 14px 0 16px !important;
 }
 
-html[dir="ltr"].warcry-modern #header .wc-nav__logo::after {
+html[dir="ltr"] .warcry-modern #header .wc-nav__logo::after {
 	left: auto;
 	right: 100%;
 }
 
 
-/* ---- Top bar (search + account) ---- */
+/* ---- Top bar (search + account) — WoW-inspired bar ---- */
 .wc-topbar {
 	width: 100%;
-	background: linear-gradient(180deg, #1a1918 0%, #121110 100%);
-	border-bottom: 1px solid #3d3b38;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+	background:
+		linear-gradient(180deg, rgba(255, 215, 120, 0.04) 0%, transparent 28%),
+		linear-gradient(180deg, #1e1c19 0%, #12100e 55%, #0a0908 100%);
+	border-bottom: 1px solid #4a3f2e;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 220, 140, 0.08),
+		0 6px 24px rgba(0, 0, 0, 0.55);
+	position: relative;
+}
+
+.wc-topbar::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(
+		90deg,
+		transparent,
+		transparent 3px,
+		rgba(0, 0, 0, 0.03) 3px,
+		rgba(0, 0, 0, 0.03) 4px
+	);
+	pointer-events: none;
+	opacity: 0.5;
 }
 
 .wc-topbar__inner {
-	max-width: 1100px;
-	margin: 0 auto;
-	padding: 12px 20px;
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 14px clamp(16px, 2.5vw, 36px);
+	box-sizing: border-box;
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	flex-direction: row;
 	align-items: center;
 	justify-content: space-between;
-	gap: 16px;
-	/* Physical layout: search left, account/actions right (even on RTL pages) */
+	gap: 0;
+	/* Keep search on the visual left and profile on the visual right */
 	direction: ltr;
 }
 
+.wc-topbar__search-zone {
+	flex: 0 0 auto;
+	min-width: 0;
+	margin-right: 0;
+}
+
+/* Flexible spacer + ornate divider between search and profile */
+.wc-topbar__rift {
+	flex: 1 1 auto;
+	min-width: 48px;
+	max-width: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	align-self: stretch;
+	padding: 0 20px;
+	pointer-events: none;
+}
+
+.wc-topbar__rift::before,
+.wc-topbar__rift::after {
+	content: "";
+	flex: 1 1 auto;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(201, 168, 90, 0.55), transparent);
+}
+
+.wc-topbar__rift-gem {
+	flex: 0 0 auto;
+	width: 9px;
+	height: 9px;
+	margin: 0 10px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a24a 45%, #6b4e18 100%);
+	box-shadow:
+		0 0 8px rgba(233, 172, 53, 0.45),
+		inset 0 -1px 2px rgba(0, 0, 0, 0.6);
+	transform: rotate(45deg);
+}
+
+/* Hero panel: identity + account actions */
+.wc-topbar__hero {
+	flex: 0 0 auto;
+	margin-inline-start: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px 18px;
+	min-width: 0;
+	padding: 10px 16px;
+	background:
+		linear-gradient(145deg, rgba(255, 220, 140, 0.06) 0%, transparent 42%),
+		linear-gradient(180deg, #2a2620 0%, #1a1814 100%);
+	border: 1px solid #5c4f38;
+	border-radius: 4px;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 230, 170, 0.12),
+		inset 0 -2px 6px rgba(0, 0, 0, 0.35),
+		0 3px 12px rgba(0, 0, 0, 0.4);
+}
+
+.wc-topbar__hero--member {
+	padding: 12px 18px;
+}
+
+.wc-topbar__identity {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.wc-topbar__avatar-wrap {
+	flex: 0 0 auto;
+	position: relative;
+	width: 58px;
+	height: 58px;
+	padding: 3px;
+	border-radius: 50%;
+	background: linear-gradient(145deg, #e8c56a 0%, #8b6914 35%, #4a3810 70%, #c9a24a 100%);
+	box-shadow:
+		0 0 0 1px #1a1408,
+		0 0 14px rgba(233, 172, 53, 0.25),
+		inset 0 1px 2px rgba(255, 240, 180, 0.35);
+}
+
+.wc-topbar__avatar-wrap::before {
+	content: "";
+	position: absolute;
+	inset: 5px;
+	border-radius: 50%;
+	border: 1px solid rgba(0, 0, 0, 0.45);
+	pointer-events: none;
+	z-index: 2;
+}
+
+.wc-topbar__avatar {
+	display: block;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background-size: cover;
+	background-position: center;
+	border: 2px solid #1a1612;
+	box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.65);
+	transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wc-topbar__avatar:hover {
+	filter: brightness(1.12);
+	box-shadow:
+		inset 0 0 8px rgba(0, 0, 0, 0.5),
+		0 0 12px rgba(233, 172, 53, 0.35);
+}
+
+.wc-topbar__meta {
+	min-width: 0;
+}
+
+.wc-topbar__welcome {
+	margin: 0;
+	color: #e8e0d0;
+	font-size: 14px;
+	line-height: 1.45;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.wc-topbar__welcome strong {
+	color: #f0c040;
+	font-weight: 700;
+	text-shadow:
+		0 0 12px rgba(233, 172, 53, 0.35),
+		0 1px 0 rgba(0, 0, 0, 0.9);
+}
+
+.wc-topbar__coins {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 14px;
+	margin: 6px 0 0;
+	font-size: 13px;
+}
+
+.wc-coin {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: #d4c8b0;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.wc-coin::before {
+	content: "";
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	background: url(images/misc/misc_main.png) no-repeat;
+}
+
+.wc-coin--gold::before {
+	background-position: -814px 0;
+}
+
+.wc-coin--silver::before {
+	background-position: -834px 0;
+}
+
+.wc-coin--gold {
+	color: #f5d76e;
+}
+
+.wc-coin--silver {
+	color: #c8d0d8;
+}
+
+.wc-topbar__menu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.wc-topbar__menu a {
+	padding: 7px 13px;
+	border-radius: 3px;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 35%),
+		linear-gradient(180deg, #3d3830 0%, #252220 100%);
+	border: 1px solid #5c5345;
+	color: #e8e0d0;
+	font-size: 12px;
+	font-weight: 600;
+	text-decoration: none;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.1),
+		0 2px 4px rgba(0, 0, 0, 0.35);
+	transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wc-topbar__menu a:hover {
+	color: #ffe08a;
+	border-color: #9a7b3c;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		0 0 10px rgba(233, 172, 53, 0.2),
+		0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.wc-topbar__menu a.is-active {
+	color: #fff0c8;
+	border-color: #d4a843;
+	background:
+		linear-gradient(180deg, rgba(255, 220, 140, 0.22) 0%, rgba(255, 200, 80, 0.06) 38%, transparent 100%),
+		linear-gradient(180deg, #4a3d28 0%, #2a2218 100%);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 240, 190, 0.28),
+		inset 0 0 16px rgba(233, 172, 53, 0.14),
+		0 0 16px rgba(233, 172, 53, 0.28),
+		0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.wc-topbar__menu a.is-active:hover {
+	color: #fff4d6;
+	border-color: #e9b84a;
+}
+
+.wc-topbar__menu a.is-active.wc-pulse {
+	animation: none;
+}
+
+/* Search — carved stone slot */
 .wc-search {
 	position: relative;
-	flex: 0 1 320px;
 	width: 100%;
-	max-width: 320px;
-	order: 1;
-	margin-right: auto;
-	margin-left: 0;
+	min-width: 240px;
+	max-width: 340px;
+}
+
+.wc-search__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.wc-search::before,
+.wc-search::after {
+	content: "";
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	border-color: rgba(201, 168, 90, 0.65);
+	border-style: solid;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.wc-search::before {
+	top: 4px;
+	left: 4px;
+	border-width: 2px 0 0 2px;
+}
+
+.wc-search::after {
+	bottom: 4px;
+	right: 4px;
+	border-width: 0 2px 2px 0;
 }
 
 .wc-search input[type="search"] {
 	width: 100%;
-	height: 42px;
-	padding: 0 44px 0 14px;
-	border: 1px solid #4a4743;
-	border-radius: 8px;
-	background: #0d0d0c;
-	color: #fff;
+	height: 46px;
+	padding: 0 48px 0 16px;
+	border: 1px solid #6a5a3a;
+	border-radius: 3px;
+	background:
+		linear-gradient(180deg, rgba(255, 220, 140, 0.04) 0%, transparent 40%),
+		linear-gradient(180deg, #0c0b0a 0%, #181614 100%);
+	color: #f0ebe0;
 	font-family: inherit;
 	font-size: 14px;
 	box-sizing: border-box;
+	box-shadow:
+		inset 0 2px 8px rgba(0, 0, 0, 0.65),
+		inset 0 1px 0 rgba(255, 255, 255, 0.04),
+		0 1px 0 rgba(255, 220, 140, 0.06);
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wc-search input[type="search"]::placeholder {
+	color: #8a7f6e;
+}
+
+.wc-search input[type="search"]:focus {
+	outline: none;
+	border-color: #c9a24a;
+	box-shadow:
+		inset 0 2px 8px rgba(0, 0, 0, 0.55),
+		0 0 0 1px rgba(233, 172, 53, 0.25),
+		0 0 14px rgba(233, 172, 53, 0.12);
 }
 
 .wc-search__btn,
 .wc-search button.wc-search__btn {
 	position: absolute;
 	top: 50%;
-	right: 6px;
+	right: 8px;
 	transform: translateY(-50%);
-	width: 32px;
+	width: 36px;
 	height: 32px;
 	padding: 0;
-	border: none;
-	border-radius: 6px;
+	border: 1px solid #5c4f38;
+	border-radius: 3px;
 	cursor: pointer;
-	background: url(images/misc/misc_main.png) no-repeat -623px 0;
-	background-color: transparent;
-	text-indent: -9999px;
+	background:
+		linear-gradient(180deg, #4a4338 0%, #2a2620 100%);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.1),
+		0 2px 4px rgba(0, 0, 0, 0.4);
+	font-size: 0;
+	line-height: 0;
+	color: transparent;
 	overflow: hidden;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
-.wc-search__btn:hover {
-	background-position: -659px 0;
+/* Magnify icon (sprite may be missing on disk — SVG always renders) */
+.wc-search__btn::before,
+.wc-search button.wc-search__btn::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 18px;
+	height: 18px;
+	margin: -9px 0 0 -9px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4b060' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M16 16l5.5 5.5'/%3E%3C/svg%3E") center / contain no-repeat;
+	pointer-events: none;
+}
+
+.wc-search__btn:hover,
+.wc-search button.wc-search__btn:hover {
+	border-color: #9a7b3c;
+	filter: brightness(1.12);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		0 0 10px rgba(233, 172, 53, 0.2);
+}
+
+.wc-search__btn:hover::before,
+.wc-search button.wc-search__btn:hover::before {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe08a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M16 16l5.5 5.5'/%3E%3C/svg%3E");
 }
 
 .wc-topbar__actions {
@@ -509,9 +851,6 @@ html[dir="ltr"].warcry-modern #header .wc-nav__logo::after {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 10px;
-	order: 2;
-	margin-left: auto;
-	margin-right: 0;
 }
 
 .wc-topbar__links {
@@ -707,66 +1046,6 @@ html[dir="ltr"] .wc-auth-btn__sub {
 		padding-left: 14px;
 		padding-right: 14px;
 	}
-}
-
-.wc-topbar__user,
-.wc-topbar__actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 12px;
-	order: 2;
-	margin-left: auto;
-	margin-right: 0;
-	justify-content: flex-end;
-}
-
-.wc-topbar__avatar {
-	width: 48px;
-	height: 48px;
-	border-radius: 8px;
-	background-size: cover;
-	background-position: center;
-	border: 2px solid #6a5e4f;
-	flex-shrink: 0;
-}
-
-.wc-topbar__welcome {
-	margin: 0;
-	color: #e8e4dc;
-	font-size: 14px;
-}
-
-.wc-topbar__welcome strong {
-	color: #e9ac35;
-}
-
-.wc-topbar__coins {
-	margin: 4px 0 0;
-	font-size: 13px;
-	color: #9a9080;
-}
-
-.wc-topbar__menu {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-.wc-topbar__menu a {
-	padding: 8px 12px;
-	border-radius: 6px;
-	background: #2b2a28;
-	border: 1px solid #4a4743;
-	color: #e0ddd6;
-	font-size: 12px;
-	font-weight: 600;
-	text-decoration: none;
-}
-
-.wc-topbar__menu a:hover {
-	color: #ffc857;
-	border-color: #6a5e4f;
 }
 
 .wc-pulse {
@@ -1761,34 +2040,130 @@ html[dir="rtl"] .warcry-modern .wc-sidebar-col .spotlight .blueberry .slides li 
 }
 
 /* LTR override when English */
-html[dir="ltr"].warcry-modern .wc-layout {
+html[dir="ltr"] .warcry-modern .wc-layout {
 	direction: ltr;
 }
 
-html[dir="ltr"].warcry-modern .wc-header__inner,
-html[dir="ltr"].warcry-modern .wc-topbar__inner {
+html[dir="ltr"] .warcry-modern .wc-header__inner {
 	direction: ltr;
 }
 
-html[dir="rtl"].warcry-modern .wc-topbar__inner {
-	direction: ltr;
+/* RTL: mirror profile cluster + menu; search field stays on the visual left */
+html[dir="rtl"] .warcry-modern .wc-topbar__hero,
+html.locale-fa .warcry-modern .wc-topbar__hero,
+html[lang="fa"] .warcry-modern .wc-topbar__hero {
+	direction: rtl;
 }
 
-html[dir="rtl"].warcry-modern .wc-search {
-	margin-right: auto;
-	margin-left: 0;
+html[dir="rtl"] .warcry-modern .wc-topbar__hero--member,
+html.locale-fa .warcry-modern .wc-topbar__hero--member,
+html[lang="fa"] .warcry-modern .wc-topbar__hero--member {
+	flex-direction: row;
+	justify-content: flex-start;
 }
 
-html[dir="rtl"].warcry-modern .wc-search input[type="search"] {
+html[dir="rtl"] .warcry-modern .wc-topbar__identity,
+html.locale-fa .warcry-modern .wc-topbar__identity,
+html[lang="fa"] .warcry-modern .wc-topbar__identity {
+	flex-direction: row;
+}
+
+html[dir="rtl"] .warcry-modern .wc-topbar__meta,
+html.locale-fa .warcry-modern .wc-topbar__meta,
+html[lang="fa"] .warcry-modern .wc-topbar__meta {
+	text-align: right;
+}
+
+html[dir="rtl"] .warcry-modern .wc-topbar__welcome,
+html.locale-fa .warcry-modern .wc-topbar__welcome,
+html[lang="fa"] .warcry-modern .wc-topbar__welcome {
+	direction: rtl;
+	unicode-bidi: plaintext;
+}
+
+html[dir="rtl"] .warcry-modern .wc-topbar__menu,
+html.locale-fa .warcry-modern .wc-topbar__menu,
+html[lang="fa"] .warcry-modern .wc-topbar__menu {
+	direction: rtl;
+	flex-direction: row;
+}
+
+html[dir="rtl"] .warcry-modern .wc-search input[type="search"],
+html.locale-fa .warcry-modern .wc-search input[type="search"],
+html[lang="fa"] .warcry-modern .wc-search input[type="search"] {
 	direction: rtl;
 	text-align: right;
-	padding: 0 14px 0 44px;
+	padding: 0 16px 0 48px;
 }
 
-html[dir="rtl"].warcry-modern .wc-search__btn,
-html[dir="rtl"].warcry-modern .wc-search button.wc-search__btn {
+html[dir="rtl"] .warcry-modern .wc-search__btn,
+html[dir="rtl"] .warcry-modern .wc-search button.wc-search__btn,
+html.locale-fa .warcry-modern .wc-search__btn,
+html.locale-fa .warcry-modern .wc-search button.wc-search__btn,
+html[lang="fa"] .warcry-modern .wc-search__btn,
+html[lang="fa"] .warcry-modern .wc-search button.wc-search__btn {
 	right: auto;
-	left: 6px;
+	left: 8px;
+}
+
+html[dir="rtl"] .warcry-modern .wc-search::before,
+html.locale-fa .warcry-modern .wc-search::before,
+html[lang="fa"] .warcry-modern .wc-search::before {
+	left: auto;
+	right: 4px;
+	border-width: 2px 2px 0 0;
+}
+
+html[dir="rtl"] .warcry-modern .wc-search::after,
+html.locale-fa .warcry-modern .wc-search::after,
+html[lang="fa"] .warcry-modern .wc-search::after {
+	right: auto;
+	left: 4px;
+	border-width: 0 0 2px 2px;
+}
+
+/* Topbar responsive stack */
+@media (max-width: 900px) {
+	.wc-topbar__inner {
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 14px;
+		padding: 12px 16px;
+	}
+
+	.wc-topbar__rift {
+		flex: 0 0 100%;
+		max-width: none;
+		min-width: 0;
+		order: 2;
+		padding: 0;
+	}
+
+	.wc-topbar__rift-gem {
+		margin: 0 8px;
+	}
+
+	.wc-topbar__hero {
+		flex: 1 1 100%;
+		order: 3;
+		margin-inline-start: 0;
+		justify-content: center;
+	}
+
+	.wc-topbar__search-zone {
+		flex: 1 1 100%;
+		order: 1;
+		display: flex;
+		justify-content: flex-start;
+	}
+
+	.wc-topbar__rift {
+		order: 2;
+	}
+
+	.wc-search {
+		max-width: 100%;
+	}
 }
 
 @media (max-width: 900px) {
@@ -1882,4 +2257,49 @@ html[dir="rtl"] .warcry-modern .footer-holder #footer,
 html[dir="rtl"] .warcry-modern .footer-holder .left-side,
 html[dir="rtl"] .warcry-modern .footer-holder .left-side p {
 	text-align: right !important;
+}
+
+/* ---- Hero slider + sub-page banners (modern theme) ---- */
+.warcry-modern #warcry-slider.slider {
+	position: relative;
+	display: block !important;
+	width: 100%;
+	height: 394px;
+	overflow: hidden;
+	background: #0a0908;
+}
+
+.warcry-modern .sub_head_image {
+	position: relative;
+	display: block !important;
+	width: 100%;
+	height: 220px;
+	overflow: hidden;
+	background: #0a0908;
+}
+
+.warcry-modern .sub_head_image > div {
+	width: 100%;
+	max-width: 1600px;
+	height: 220px;
+	margin: 0 auto;
+	background-size: cover;
+	background-position: center 30%;
+}
+
+.warcry-modern .sub_head_image::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	height: 72px;
+	background: linear-gradient(to top, rgba(10, 9, 8, 0.92), transparent);
+	pointer-events: none;
+}
+
+.warcry-modern .wc-page-account,
+.warcry-modern .wc-page-support,
+.warcry-modern .wc-page-boosts,
+.warcry-modern .wc-page-levels,
+.warcry-modern .wc-page-login {
+	padding-top: 24px;
 }

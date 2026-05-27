@@ -7,6 +7,9 @@ if (!defined('init_executes'))
 
 $CORE->loggedInOrReturn();
 
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+$CORE->load_CoreModule('accounts.finances');
+
 //prepare multi errors
 $ERRORS->NewInstance('teleport');
 
@@ -14,6 +17,8 @@ $RealmId = $CURUSER->GetRealm();
 
 $pointId = (isset($_POST['point']) ? (int)$_POST['point'] : false);
 $charName = (isset($_POST['character']) ? $_POST['character'] : false);
+$teleportPrice = warcry_account_module_price('teleporter', 2);
+$finance = new AccountFinances();
 
 //bind the onsuccess message
 $ERRORS->onSuccess($charName . ' has been successfully teleported.', '/index.php?page=teleporter');
@@ -29,6 +34,28 @@ if (!$pointId)
 if (!$RealmId)
 {
 	$ERRORS->Add("There is no realm assigned to your account.");
+}
+
+if ($teleportPrice > 0)
+{
+	$finance->SetCurrency(CURRENCY_SILVER);
+	$finance->SetAmount($teleportPrice);
+
+	if ($BalanceError = $finance->CheckBalance())
+	{
+		if (is_array($BalanceError))
+		{
+			foreach ($BalanceError as $currency)
+			{
+				$ERRORS->Add("You do not have enough " . ucfirst($currency) . " Coins.");
+			}
+		}
+		else
+		{
+			$ERRORS->Add('Error, the website failed to verify your account balance.');
+		}
+	}
+	unset($BalanceError);
 }
 #########################################################################################
 
@@ -56,7 +83,7 @@ $ERRORS->Check('/index.php?page=teleporter');
 	$MP = new MapPoints();
 	
 	//start logging
-	$logs->add('TELEPORTER', 'Starting log session. Teleporting player: '.$charName.', to point: '.$pointId.', selected realm: '.$RealmId.'.', 'pending');
+	$logs->add('TELEPORTER', 'Starting log session. Teleporting player: '.$charName.', to point: '.$pointId.', selected realm: '.$RealmId.', required silver: '.$teleportPrice.'.', 'pending');
 	
 	//connect to the database
 	if ($chars->setRealm($RealmId))
@@ -77,9 +104,14 @@ $ERRORS->Check('/index.php?page=teleporter');
 			//update the log
 			$logs->update(false, 'The selected character belongs to another account.', 'error');
 		}
+		else if (!$mapData)
+		{
+			$ERRORS->Add('The selected teleport location is invalid.');
+			$logs->update(false, 'Failed to resolve map data for point id: '.$pointId.'.', 'error');
+		}
 		else if ($mapData['reqLevel'] > $charData['level'])
 		{
-			$ERRORS->Add('The selected character does not meet the level requirement. The location requires a minimum of atleast ' . $charData['level'] . ' level.');
+			$ERRORS->Add('The selected character does not meet the level requirement. The location requires a minimum of atleast ' . $mapData['reqLevel'] . ' level.');
 			//update the log
 			$logs->update(false, 'The selected character does not meet the level requirement. The location requires a minimum of atleast ' . $charData['level'] . ' level.', 'error');
 		}
@@ -89,37 +121,62 @@ $ERRORS->Check('/index.php?page=teleporter');
 			//get the coords	
 			if ($coords = $MP->get($pointId))
 			{
-				//if the character is Online use SOAP to teleport using commands
+				$coords2 = array(
+					'position_x'	=> $coords['x'],
+					'position_y' 	=> $coords['y'],
+					'position_z' 	=> $coords['z'],
+					'map'			=> $coords['map'],
+				);
+
+				// Prefer SOAP for online characters, then fall back to direct SQL.
 				if ($chars->isCharacterOnline($charData['guid']))
 				{
-					//try teleporting using soap
 					$teleport = $command->Teleport($charName, $coords['x'], $coords['y'], $coords['z'], $coords['map'], $RealmId);
-					//update the log
-					$logs->update(false, 'The character is online using method SOAP.', 'pending');
+					$logs->update(false, 'The character is online; attempted SOAP teleport with SQL fallback.', 'pending');
+
+					if ($teleport !== true && $teleport !== 1 && $teleport !== '1')
+					{
+						$teleport = $chars->Teleport($charData['guid'], $coords2);
+						$logs->update(false, 'SOAP teleport failed; attempted SQL fallback. Return: '.(is_scalar($teleport) ? $teleport : json_encode($teleport)).'.', 'pending');
+					}
 				}
 				else
 				{
-					//prepare the coords in suitable format
-					$coords2 = array(
-						'position_x'	=> $coords['x'],
-						'position_y' 	=> $coords['y'],
-						'position_z' 	=> $coords['z'],
-						'map'			=> $coords['map'],
-					);
-					//try teleporting using PHP and SQL
 					$teleport = $chars->Teleport($charData['guid'], $coords2);
-					//free memory
-					unset($coords2);
-					//update the log
 					$logs->update(false, 'The character is offline using method SQL.', 'pending');
+
+					if ($teleport !== true && $teleport !== 1 && $teleport !== '1')
+					{
+						$teleport = $command->Teleport($charName, $coords['x'], $coords['y'], $coords['z'], $coords['map'], $RealmId);
+						$logs->update(false, 'SQL teleport failed; attempted SOAP fallback. Return: '.(is_scalar($teleport) ? $teleport : json_encode($teleport)).'.', 'pending');
+					}
 				}
+
+				unset($coords2);
 				
 				//confirm the teleport succeeded
 				if ($teleport === true || $teleport === 1 || $teleport === '1')
 				{
-					//update the log
-					$logs->update(false, 'The character was teleported successfully.', 'ok');
-					//redirect
+					if ($teleportPrice > 0)
+					{
+						$Charge = $finance->Charge('Teleporter', CA_SOURCE_TYPE_NONE);
+
+						if ($Charge === true)
+						{
+							$logs->update(false, 'The character was teleported successfully and the user was charged '.$teleportPrice.' silver.', 'ok');
+						}
+						else
+						{
+							$logs->update(false, 'The character was teleported but the user was not charged. Charge error.', 'error');
+						}
+						unset($Charge);
+					}
+					else
+					{
+						$logs->update(false, 'The character was teleported successfully.', 'ok');
+					}
+
+					unset($finance);
 					$ERRORS->triggerSuccess();
 				}
 				else
@@ -151,6 +208,7 @@ $ERRORS->Check('/index.php?page=teleporter');
 	unset($command);
 	unset($chars);
 	unset($logs);
+	unset($finance);
 	
 ####################################################################
 

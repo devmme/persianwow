@@ -59,32 +59,31 @@
 				else
 				{
 					//pull data by ajax
-					$.get(
-						"ajax.php?phase=7",
-						{
+					var ajaxBase = (typeof $BaseURL !== 'undefined' && $BaseURL) ? $BaseURL : '';
+					$.ajax({
+						url: ajaxBase + '/ajax.php?phase=7',
+						dataType: 'xml',
+						data: {
 							key: options.mapKey,
 						},
-						function(data)
+						success: function(data)
 						{
-							//check for error
 							if ($(data).find('error').length > 0)
 							{
-								console.log($(data).find('error').text());
+								$("#" + options.tooltipId).remove();
+								return;
 							}
-							
+
 							var name = $(data).find('name').text();
-							
-							//save the data
 							options.name = name;
-							
-							//fill the data
+
 							var $tooltip = $("#" + options.tooltipId).empty();
-								var $inner = $('<div>', { 'class': 'tp-tooltip-inner' });
-								$('<div>', { id: 'arrow' }).appendTo($inner);
-								$('<p>').text(name).appendTo($inner);
-								$tooltip.append($inner);
+							var $inner = $('<div>', { 'class': 'tp-tooltip-inner' });
+							$('<div>', { id: 'arrow' }).appendTo($inner);
+							$('<p>').text(name).appendTo($inner);
+							$tooltip.append($inner);
 						}
-					);
+					});
 				}
 			},
 			function(){	

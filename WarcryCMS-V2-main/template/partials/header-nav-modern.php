@@ -7,6 +7,8 @@ if (!defined('init_template'))
 
 $base = rtrim($config['BaseURL'], '/');
 $navLabel = function_exists('__') ? __('nav.menu_label') : 'Main navigation';
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+$wcForumsEnabled = warcry_forums_enabled();
 
 if (!isset($wcLogoLabel))
 {
@@ -14,11 +16,7 @@ if (!isset($wcLogoLabel))
 }
 if (!isset($wcLogoPath))
 {
-	$wcLogoPath = trim((string)warcry_site_setting('site_logo_path', ''));
-	if ($wcLogoPath !== '' && !preg_match('~^https?://~i', $wcLogoPath))
-	{
-		$wcLogoPath = ltrim($wcLogoPath, '/');
-	}
+	$wcLogoPath = function_exists('warcry_site_logo_path') ? warcry_site_logo_path() : '';
 }
 ?>
 <nav class="wc-nav" aria-label="<?php echo htmlspecialchars($navLabel, ENT_QUOTES, 'UTF-8'); ?>">
@@ -45,9 +43,11 @@ if (!isset($wcLogoPath))
 		<li class="wc-nav__item">
 			<a class="wc-nav__link" href="<?php echo $base; ?>/index.php?page=home"><?php echo __('nav.home'); ?></a>
 		</li>
+		<?php if ($wcForumsEnabled): ?>
 		<li class="wc-nav__item">
 			<a class="wc-nav__link" href="<?php echo $base; ?>/forums.php"><?php echo __('nav.forums'); ?></a>
 		</li>
+		<?php endif; ?>
 		<li class="wc-nav__item wc-nav__item--has-sub">
 			<button type="button" class="wc-nav__link wc-nav__trigger" aria-expanded="false" aria-haspopup="true">
 				<?php echo __('nav.support'); ?>
@@ -55,7 +55,7 @@ if (!isset($wcLogoPath))
 			</button>
 			<ul class="wc-nav__sub">
 				<li><a href="<?php echo $base; ?>/index.php?page=howto"><?php echo __('nav.howto'); ?></a></li>
-				<li><a href="<?php echo $base; ?>/forums/viewforum.php?f=52"><?php echo __('nav.support'); ?></a></li>
+				<?php if ($wcForumsEnabled): ?><li><a href="<?php echo $base; ?>/forums/viewforum.php?f=52"><?php echo __('nav.support'); ?></a></li><?php endif; ?>
 				<li><a href="<?php echo $base; ?>/index.php?page=terms-of-use"><?php echo __('nav.terms'); ?></a></li>
 				<li><a href="<?php echo $base; ?>/index.php?page=rules"><?php echo __('nav.rules'); ?></a></li>
 			</ul>

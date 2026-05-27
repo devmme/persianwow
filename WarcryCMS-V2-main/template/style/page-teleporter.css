@@ -1,5 +1,12 @@
 	/* TELEPORTER 
 	---------------------------------------------------------*/
+
+	/* RTL layouts can expose the global .clearfix:after dot before alert text */
+	.teleporter .container_3.fading-notification:after,
+	.teleporter .page-desc-holder:after {
+		content: none !important;
+		display: none !important;
+	}
 	
 		.tele-back-btn {
 			position:absolute;
@@ -23,18 +30,70 @@
 	{background-image:url(images/misc/map.png); background-repeat: no-repeat; background-color:transparent;}
 	
 	.teleporter .map-holder {
+		position: relative;
 		width:820px; height:671px;
 		background:url(images/misc/teleporter-map-1.jpg) no-repeat top, url(images/misc/teleporter-map-2.jpg) no-repeat bottom;
 		border-radius:4px;
 		box-shadow:0 0 15px #000;
 		}
-		.map-holder .TP_loading_cont {
-			width:820px;
-			padding-top:220px;
-			}
-			.map-holder .TP_loading_cont #TP_loading {
+
+		.teleporter .map-holder .TP_loading_cont {
+			position: absolute;
+			inset: 0;
+			z-index: 25;
 			display: none;
-			}
+			align-items: center;
+			justify-content: center;
+			width: 100%;
+			height: 100%;
+			padding: 0;
+			margin: 0;
+			background: rgba(8, 7, 6, 0.78);
+			border-radius: 4px;
+		}
+
+		.teleporter .map-holder .TP_loading_cont.is-active {
+			display: flex;
+		}
+
+		.tp-map-loader {
+			width: min(340px, 82%);
+			text-align: center;
+		}
+
+		.tp-map-loader__track {
+			width: 100%;
+			height: 6px;
+			border-radius: 3px;
+			background: #141210;
+			border: 1px solid #3d3830;
+			overflow: hidden;
+			box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+		}
+
+		.tp-map-loader__bar {
+			display: block;
+			width: 42%;
+			height: 100%;
+			border-radius: 3px;
+			background: linear-gradient(90deg, #8f5a18 0%, #e9ac35 55%, #f6d07a 100%);
+			box-shadow: 0 0 12px rgba(233, 172, 53, 0.45);
+			animation: tp-map-loader-slide 1.15s ease-in-out infinite;
+		}
+
+		.tp-map-loader__label {
+			margin: 14px 0 0;
+			font-size: 13px;
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			color: #c8baa0;
+			text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+		}
+
+		@keyframes tp-map-loader-slide {
+			0% { transform: translateX(-120%); }
+			100% { transform: translateX(320%); }
+		}
 	
 		.step-two {}
 				
@@ -69,10 +128,23 @@
 		---------------------------------------------------------*/
 		.open-map-holder {
 			}
-			.open-map-holder .map-title, .open-territory .map-title {
+			.open-map-holder .map-title {
 				position:absolute;
 				top:30px; left:35px;
 				z-index:8;
+				text-align: left;
+				}
+
+			.open-territory .map-title,
+			.open-territory .map-title--zone {
+				position:absolute;
+				top:30px;
+				right:35px;
+				left:auto;
+				z-index:8;
+				text-align: right;
+				max-width: 46%;
+				pointer-events: none;
 				}
 				.open-map-holder .map-title p, .open-territory .map-title p {
 				font-family:Georgia, "Times New Roman", Times, serif;
@@ -178,6 +250,7 @@
 		/* Open teleport */
 		
 		.open-territory {
+			position: relative;
 			background-repeat: no-repeat;
 			background-size: 100%;
 			width:816px; height:545px;
@@ -185,9 +258,11 @@
 			opacity: 1;
 			}
 			.open-territory .map-title {
-				position:absolute;
-				top:30px; left:35px;
-				z-index:8;
+				top:30px;
+				right:35px;
+				left:auto;
+				text-align: right;
+				max-width: 46%;
 				}
 				.open-territory .map-title p {
 				font-family:Georgia, "Times New Roman", Times, serif;
@@ -309,3 +384,474 @@
 					color:#524b3f;
 					text-shadow:0 0 15px #000, 0 0 25px #000, 0 0 35px #000;
 					}
+
+/* ==========================================================================
+   Modern teleporter page (maps & map labels unchanged)
+   ========================================================================== */
+
+.warcry-modern .wc-page-teleporter {
+	width: 100%;
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 24px 16px 48px;
+	box-sizing: border-box;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+}
+
+html[dir="rtl"] .warcry-modern .wc-page-teleporter,
+html.locale-fa .warcry-modern .wc-page-teleporter,
+body.locale-fa.warcry-modern .wc-page-teleporter {
+	direction: rtl;
+}
+
+.warcry-modern .content_holder:has(.wc-page-teleporter) {
+	width: 100% !important;
+	max-width: none !important;
+	padding: 0 !important;
+	background: transparent !important;
+}
+
+.wc-teleporter-intro {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 20px;
+	margin: 0 0 20px;
+	padding: 14px 4px 16px;
+	min-height: 52px;
+	box-sizing: border-box;
+}
+
+.wc-teleporter-intro__title {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 700;
+	color: #e9ac35;
+	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.wc-teleporter-intro__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 16px;
+	line-height: 1.4;
+	border-radius: 8px;
+	border: 1px solid #5c5345;
+	background: rgba(0, 0, 0, 0.25);
+	color: #c8baa0;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.wc-teleporter-intro__back:hover {
+	border-color: #9a7b3c;
+	color: #f2bd4b;
+	background: rgba(233, 172, 53, 0.08);
+}
+
+.wc-teleporter-alerts {
+	margin-bottom: 16px;
+}
+
+.wc-teleporter-alerts .alert-box,
+.wc-teleporter-alerts .success-box {
+	font-family: inherit;
+	font-size: 14px;
+	border-radius: 8px;
+}
+
+.wc-teleporter-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 240px;
+	gap: 20px;
+	align-items: start;
+}
+
+@media (max-width: 960px) {
+	.wc-teleporter-layout {
+		grid-template-columns: 1fr;
+	}
+}
+
+.wc-teleporter-card {
+	background:
+		linear-gradient(135deg, rgba(233, 172, 53, 0.06) 0%, transparent 40%),
+		linear-gradient(180deg, #252220 0%, #141312 100%);
+	border: 1px solid #4a4438;
+	border-radius: 12px;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 230, 170, 0.06),
+		0 10px 28px rgba(0, 0, 0, 0.45);
+	overflow: hidden;
+}
+
+.wc-teleporter-card__head {
+	padding: 20px 22px 14px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.wc-teleporter-card__head h2 {
+	margin: 0 0 8px;
+	font-size: 20px;
+	font-weight: 700;
+	color: #e8dcc8;
+}
+
+.wc-teleporter-card__head p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.55;
+	color: #9a9080;
+}
+
+.wc-teleporter-callouts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 10px;
+	padding: 14px 22px 18px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.wc-teleporter-callout {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	background: rgba(0, 0, 0, 0.2);
+}
+
+.wc-teleporter-callout__icon {
+	flex: 0 0 28px;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.wc-teleporter-callout--ok .wc-teleporter-callout__icon {
+	background: rgba(60, 140, 90, 0.2);
+	color: #7dd4a0;
+	border: 1px solid rgba(100, 180, 130, 0.35);
+}
+
+.wc-teleporter-callout--cost .wc-teleporter-callout__icon {
+	background: rgba(200, 120, 40, 0.2);
+	color: #e9ac35;
+	border: 1px solid rgba(233, 172, 53, 0.35);
+}
+
+.wc-teleporter-callout__text strong {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #d8ccb8;
+}
+
+.wc-teleporter-callout__text span {
+	display: block;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #8a8274;
+}
+
+.wc-teleporter-map-wrap {
+	padding: 0 16px 20px;
+}
+
+.warcry-modern .wc-teleporter-map-stage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0;
+}
+
+.warcry-modern .wc-teleporter-map-stage .map-holder {
+	position: relative;
+	margin: 0 auto;
+	border-radius: 10px;
+	border: 1px solid #3d3830;
+	box-shadow:
+		inset 0 0 0 1px rgba(255, 230, 170, 0.04),
+		0 12px 32px rgba(0, 0, 0, 0.55);
+	overflow: hidden;
+}
+
+.warcry-modern .map-holder .TP_loading_cont {
+	border-radius: 10px;
+}
+
+html[dir="rtl"] .open-territory .map-title--zone,
+html.locale-fa .open-territory .map-title--zone {
+	right: 35px;
+	left: auto;
+	text-align: right;
+}
+
+.warcry-modern .tele-back-btn {
+	top: 14px;
+	right: 14px;
+	width: auto;
+	height: auto;
+}
+
+html[dir="rtl"] .warcry-modern .tele-back-btn,
+html.locale-fa .warcry-modern .tele-back-btn {
+	right: auto;
+	left: 14px;
+}
+
+.warcry-modern .tele-back-btn a {
+	width: auto;
+	min-width: 44px;
+	height: 36px;
+	padding: 0 14px 0 12px;
+	background: rgba(12, 11, 10, 0.88) !important;
+	background-image: none !important;
+	border: 1px solid #5c5345;
+	border-radius: 8px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+	font-size: 0;
+	line-height: 0;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.warcry-modern .tele-back-btn a::before {
+	content: '←';
+	display: inline-block;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 36px;
+	color: #c8baa0;
+	vertical-align: middle;
+}
+
+html[dir="rtl"] .warcry-modern .tele-back-btn a::before,
+html.locale-fa .warcry-modern .tele-back-btn a::before {
+	content: '→';
+}
+
+.warcry-modern .tele-back-btn a:hover {
+	background: rgba(233, 172, 53, 0.12) !important;
+	border-color: #9a7b3c;
+}
+
+.warcry-modern .tele-back-btn a:hover::before {
+	color: #f2bd4b;
+}
+
+.warcry-modern .complete-tele-form.wc-teleporter-form {
+	display: none;
+	width: 100%;
+	max-width: 820px;
+	margin: 0 auto !important;
+	padding: 14px 16px 16px;
+	border-radius: 0 0 10px 10px;
+	border: 1px solid #4a4438;
+	border-top: none;
+	background: linear-gradient(180deg, #1c1a18 0%, #121110 100%);
+	box-sizing: border-box;
+}
+
+.warcry-modern .wc-teleporter-form__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px 20px;
+}
+
+.warcry-modern .wc-teleporter-form__label {
+	flex: 0 0 100%;
+	margin: 0;
+	font-size: 12px;
+	font-weight: 700;
+	color: #9a9080;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.warcry-modern .wc-teleporter-form__select-wrap {
+	flex: 1 1 260px;
+	min-width: 200px;
+	max-width: 380px;
+}
+
+.warcry-modern .wc-teleporter-form__select-wrap .select-charcater-s,
+.warcry-modern .wc-teleporter-form__select-wrap #character-select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.warcry-modern .wc-teleporter-form__select-wrap .select-charcater-s {
+	float: none;
+	width: 100%;
+	height: auto;
+	min-height: 52px;
+	margin: 0;
+	padding: 4px 0;
+	border-radius: 8px;
+	background: rgba(0, 0, 0, 0.25);
+	border: 1px solid #4a4438;
+}
+
+.warcry-modern .wc-teleporter-form__actions {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 0 1 auto;
+	min-width: 180px;
+}
+
+.warcry-modern .wc-teleporter-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 160px;
+	padding: 12px 24px;
+	border: none;
+	border-radius: 8px;
+	background: linear-gradient(180deg, #d4a63a 0%, #9a7020 100%);
+	color: #1a1408;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow:
+		0 2px 0 #5c4510,
+		0 6px 16px rgba(0, 0, 0, 0.35);
+	transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.warcry-modern .wc-teleporter-btn:hover {
+	filter: brightness(1.08);
+}
+
+.warcry-modern .wc-teleporter-btn:active {
+	transform: translateY(1px);
+}
+
+.warcry-modern .wc-teleporter-form__hint {
+	margin: 0;
+	font-size: 11px;
+	line-height: 1.4;
+	color: #6e6658;
+	max-width: 280px;
+}
+
+.warcry-modern .wc-teleporter-empty {
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: 8px;
+	border: 1px dashed #5c5345;
+	color: #9a9080;
+	font-size: 13px;
+}
+
+.warcry-modern a.teleport-point {
+	width: 13px;
+	height: 13px;
+	background: #d4a63a;
+	box-shadow:
+		0 0 0 2px rgba(0, 0, 0, 0.65),
+		0 0 10px rgba(233, 172, 53, 0.45);
+	transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.warcry-modern a.teleport-point:hover {
+	background: #f2bd4b;
+	transform: scale(1.15);
+}
+
+.warcry-modern a.teleport-point.active {
+	background: #5fd47a;
+	box-shadow:
+		0 0 0 2px rgba(0, 0, 0, 0.65),
+		0 0 12px rgba(95, 212, 122, 0.55);
+}
+
+.warcry-modern #TpTooltip .tp-tooltip-inner {
+	background: linear-gradient(180deg, #3a3630 0%, #252220 100%);
+	border: 1px solid #5c5345;
+	border-radius: 6px;
+	height: auto;
+	min-height: 28px;
+	padding: 4px 12px;
+}
+
+.warcry-modern #TpTooltip .tp-tooltip-inner p {
+	color: #e8dcc8;
+	font-size: 12px;
+	letter-spacing: 0.02em;
+}
+
+.wc-teleporter-side-card {
+	padding: 20px 18px;
+	border-radius: 12px;
+	border: 1px solid #4a4438;
+	background: linear-gradient(180deg, #1e1c1a 0%, #121110 100%);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.wc-teleporter-side-card h3 {
+	margin: 0 0 14px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #e8dcc8;
+}
+
+.wc-teleporter-steps {
+	margin: 0 0 16px;
+	padding: 0 0 0 20px;
+	font-size: 13px;
+	line-height: 1.55;
+	color: #9a9080;
+}
+
+html[dir="rtl"] .wc-teleporter-steps,
+html.locale-fa .wc-teleporter-steps {
+	padding: 0 20px 0 0;
+}
+
+.wc-teleporter-steps li {
+	margin-bottom: 8px;
+}
+
+.wc-teleporter-steps li:last-child {
+	margin-bottom: 0;
+}
+
+.wc-teleporter-badge {
+	display: inline-block;
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: rgba(233, 172, 53, 0.1);
+	border: 1px solid rgba(233, 172, 53, 0.28);
+	color: #e9ac35;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+	.warcry-modern .wc-teleporter-map-wrap {
+		padding: 0 8px 16px;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.warcry-modern .wc-teleporter-map-stage .map-holder {
+		transform-origin: top center;
+	}
+}

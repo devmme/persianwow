@@ -548,11 +548,21 @@ CREATE TABLE IF NOT EXISTS `store_activity` (
 ) ENGINE=MyISAM AUTO_INCREMENT=4 DEFAULT CHARSET=latin1 COLLATE=latin1_general_ci;
 
 
+-- Listage de la structure de table warcry. store_categories
+CREATE TABLE IF NOT EXISTS `store_categories` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL DEFAULT '',
+  `sort_order` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `sort_order` (`sort_order`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+
 -- Listage de la structure de table warcry. store_items
 CREATE TABLE IF NOT EXISTS `store_items` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `entry` mediumint unsigned NOT NULL DEFAULT '0',
   `realm` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NOT NULL DEFAULT '0',
+  `category_id` int unsigned NOT NULL DEFAULT '0',
   `gold` int NOT NULL DEFAULT '10',
   `silver` int NOT NULL DEFAULT '30',
   `class` tinyint unsigned NOT NULL DEFAULT '0',

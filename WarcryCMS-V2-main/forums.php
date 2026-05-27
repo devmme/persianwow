@@ -5,6 +5,20 @@ include_once 'engine/initialize.php';
 define('init_pages', true);
 define('is_forums', true);
 
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+if (!warcry_forums_enabled())
+{
+	$TPL->SetTitle(function_exists('__') ? __('forums.disabled_title') : 'Forums disabled');
+	$TPL->SetParameter('topbar', true);
+	$TPL->LoadHeader();
+	$homeUrl = $config['BaseURL'].'/index.php?page=home';
+	$msg = function_exists('__') ? __('forums.disabled_message') : 'The forums are currently disabled.';
+	echo '<div class="content_holder"><div class="container_2"><div class="cont-image"><div class="container_3"><div class="grad"><p style="padding:30px;text-align:center;">', htmlspecialchars($msg, ENT_QUOTES, 'UTF-8'), '</p><p style="text-align:center;"><a href="', htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8'), '">', (function_exists('__') ? __('nav.home') : 'Home'), '</a></p></div></div></div></div></div>';
+	$TPL->LoadFooter();
+	Shutdown::Execute();
+	exit;
+}
+
 $pageName = (isset($_GET['page']) && $_GET['page'] !== '') ? preg_replace('/[^a-zA-Z0-9_\-=]/', '', (string)$_GET['page']) : 'home';
 
 //list the allowed pages

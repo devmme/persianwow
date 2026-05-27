@@ -1,6 +1,6 @@
 <?php
 if (!defined('init_executes'))
-{	
+{
 	header('HTTP/1.0 404 not found');
 	exit;
 }
@@ -8,79 +8,129 @@ if (!defined('init_executes'))
 $CORE->loggedInOrReturn();
 
 $CORE->load_CoreModule('email.reservation');
+$CORE->load_CoreModule('accounts.register');
+$CORE->load_CoreModule('accounts.finances');
+$CORE->load_CoreModule('purchaseLog');
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
 
-//setup new instance of multiple errors
 $ERRORS->NewInstance('changemail');
-//bind the onsuccess message
-$ERRORS->onSuccess('Your E-mail Address was successfuly changed.', '/index.php?page=changemail');
+$ERRORS->onSuccess(__('changemail.success'), '/index.php?page=changemail');
 
-//Define the variables
-$email = isset($_POST['email']) ? $_POST['email'] : false;
-$secretQuestion = isset($_POST['secretQuestion']) ? (int)$_POST['secretQuestion'] : false;
-$secretAnswer = isset($_POST['secretAnswer']) ? trim($_POST['secretAnswer']) : false;
+if (!warcry_account_module_enabled('changemail'))
+{
+	$ERRORS->Add(__('changemail.err.disabled'));
+	$ERRORS->Check('/index.php?page=account');
+}
+
+$email = isset($_POST['email']) ? trim((string)$_POST['email']) : '';
+$secretQuestion = isset($_POST['secretQuestion']) ? (int)$_POST['secretQuestion'] : 0;
+$secretAnswer = isset($_POST['secretAnswer']) ? trim((string)$_POST['secretAnswer']) : '';
+$changeEmailPrice = warcry_account_module_price('changemail', 5);
+$currentEmail = strtolower(trim((string)$CURUSER->get('email')));
+
+$finance = new AccountFinances();
+$logs = new purchaseLog();
 
 ######################################
 ###### SECRET ANSWER CHECK ###########
-	
-	//hash the secret answer
-	$aHash = sha1($secretQuestion . ':' . strtolower($secretAnswer));
-	
-	if (!$secretAnswer)
-	{
-		//The current password is not defined
-		$ERRORS->Add('Please enter answer to your Secret Question.');
-	}
-	else if ($aHash != $CURUSER->get('secretAnswer'))
-	{
-		//check if the password is valid
-		$ERRORS->Add('You\'ve entered wrong Secret Question or Secret Answer.');
-	}
-	
+
+$aHash = sha1($secretQuestion . ':' . strtolower($secretAnswer));
+
+if ($secretAnswer === '')
+{
+	$ERRORS->Add(__('changemail.err.secret_required'));
+}
+else if ($aHash != $CURUSER->get('secretAnswer'))
+{
+	$ERRORS->Add(__('changemail.err.secret_wrong'));
+}
+
 ######################################
 ######## NEW EMAIL CHECK #############
-	if (!$email)
+
+if ($email === '')
+{
+	$ERRORS->Add(__('changemail.err.email_required'));
+}
+else if (!filter_var($email, FILTER_VALIDATE_EMAIL))
+{
+	$ERRORS->Add(__('changemail.err.email_invalid'));
+}
+else if (strtolower($email) === $currentEmail)
+{
+	$ERRORS->Add(__('changemail.err.email_same'));
+}
+else if (EmailReservations::IsReserved(array('email' => $email)) === true)
+{
+	$ERRORS->Add(__('changemail.err.email_reserved'));
+}
+else if ($emailError = AccountsRegister::checkEmail($email))
+{
+	$ERRORS->Add(__('changemail.err.email_taken'));
+}
+
+$ERRORS->Check('/index.php?page=changemail');
+
+######################################
+######### CHECK FINANCES #############
+
+$finance->SetCurrency(CURRENCY_GOLD);
+$finance->SetAmount($changeEmailPrice);
+
+if ($BalanceError = $finance->CheckBalance())
+{
+	if (is_array($BalanceError))
 	{
-		//no new password
-		$ERRORS->Add('Please enter your new E-mail Address.');
+		foreach ($BalanceError as $currency)
+		{
+			$ERRORS->Add(__('changemail.err.insufficient_balance'));
+		}
 	}
 	else
 	{
-		//check for reservation
-		if (EmailReservations::IsReserved(array('email' => $email)) === true)
-		{
-			$ERRORS->Add('The e-mail address is reserved.');
-		}
+		$ERRORS->Add(__('changemail.err.balance_check'));
 	}
+}
+unset($BalanceError);
 
-//Check for errors
 $ERRORS->Check('/index.php?page=changemail');
 
 ##################################################
-######## REGISTER SERVER ACCOUNT #################
+######## UPDATE ACCOUNT E-MAIL ADDRESS ###########
 
-	//get the column names for table accounts
-	$columns = CORE_COLUMNS::get('accounts');
-	
-	//make our new pass hash
-	$shapasshash = server_Account::makeHash($CURUSER->get('username'), $newpassword);
-	
-	//Apply the new hash to the account
-	$update = $AUTH_DB->prepare("UPDATE `".$columns['self']."` SET `".$columns['email']."` = :email WHERE `".$columns['id']."` = :acc LIMIT 1;");
-	$update->bindParam(':email', $email, PDO::PARAM_STR);
-	$update->bindParam(':acc', $CURUSER->get('id'), PDO::PARAM_INT);
-	$update->execute();
-		
-	//check if the account was affected
-	if ($update->rowCount() > 0)
+$columns = CORE_COLUMNS::get('accounts');
+
+$logs->add('CHANGE_EMAIL', 'Starting log session for the Change E-mail service. Required currency: '.$changeEmailPrice.' Gold.', 'pending');
+
+$update = $AUTH_DB->prepare("UPDATE `".$columns['self']."` SET `".$columns['email']."` = :email WHERE `".$columns['id']."` = :acc LIMIT 1;");
+$update->bindParam(':email', $email, PDO::PARAM_STR);
+$update->bindParam(':acc', $CURUSER->get('id'), PDO::PARAM_INT);
+$update->execute();
+
+if ($update->rowCount() > 0)
+{
+	$logs->update(false, 'The user\'s e-mail address has been successfully changed.', 'pending');
+
+	$Charge = $finance->Charge('E-mail address change', CA_SOURCE_TYPE_PURCHASE);
+
+	if ($Charge === true)
 	{
-		######################################
-		########## Redirect ##################	
-		$ERRORS->triggerSuccess();
+		$logs->update(false, 'The user has been charged for the e-mail change.', 'ok');
 	}
 	else
 	{
-		$ERRORS->Add('The website failed to change your E-mail Address. Please contact the administration.');
+		$logs->update(false, 'The user was not charged for the e-mail change, website failed to update.', 'error');
 	}
+	unset($Charge);
+	unset($finance);
+
+	$ERRORS->triggerSuccess();
+}
+else
+{
+	$ERRORS->Add(__('changemail.err.failed'));
+	$logs->update(false, 'The website failed to update the user\'s e-mail address.', 'error');
+}
 
 $ERRORS->Check('/index.php?page=changemail');
 

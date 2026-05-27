@@ -2,8 +2,8 @@
 if (!defined('init_executes')) { header('HTTP/1.0 404 not found'); exit; }
 $CORE->loggedInOrReturn();
 $CORE->CheckPermissionsExecute(PERMISSION_STORE);
-require_once $config['RootPath'] . '/engine/server_modules/trinity/world_item_helper.php';
-warcry_store_ensure_icon_column();
+require_once $config['RootPath'] . '/engine/helpers/store_front.php';
+warcry_store_ensure_category_schema();
 
 $ERRORS->NewInstance('add_storeitem');
 $ERRORS->onSuccess('The item was successfully added.', '/index.php?page=store');
@@ -12,6 +12,7 @@ $entry = isset($_POST['entry']) ? (int)$_POST['entry'] : 0;
 $realm = isset($_POST['realm']) && trim($_POST['realm']) !== '' ? trim($_POST['realm']) : '1';
 $gold = isset($_POST['gold']) ? (int)$_POST['gold'] : 0;
 $silver = isset($_POST['silver']) ? (int)$_POST['silver'] : 0;
+$categoryId = isset($_POST['category_id']) ? (int)$_POST['category_id'] : 0;
 
 if ($entry <= 0) { $ERRORS->Add('Please enter a valid item entry.'); }
 if ($realm === '') { $ERRORS->Add('Please enter the realm id. Example: 1'); }
@@ -35,13 +36,25 @@ $allowable = (int)$item['AllowableClass'];
 $description = (string)$item['description'];
 $icon = warcry_clean_icon_name(isset($item['icon']) ? $item['icon'] : (isset($_POST['icon']) ? $_POST['icon'] : 'inv_misc_questionmark'));
 
-$insert = $DB->prepare("INSERT INTO `store_items` (`entry`, `realm`, `name`, `gold`, `silver`, `class`, `subclass`, `ItemLevel`, `Quality`, `InventoryType`, `displayid`, `icon`, `Flags`, `AllowableClass`, `description`) VALUES (:entry, :realm, :name, :gold, :silver, :class, :subclass, :itemlevel, :quality, :invtype, :displayid, :icon, :flags, :allowable, :description)");
+if ($categoryId > 0)
+{
+	$catCheck = $DB->prepare('SELECT `id` FROM `store_categories` WHERE `id` = :id LIMIT 1');
+	$catCheck->bindValue(':id', $categoryId, PDO::PARAM_INT);
+	$catCheck->execute();
+	if ($catCheck->rowCount() < 1)
+	{
+		$categoryId = 0;
+	}
+}
+
+$insert = $DB->prepare("INSERT INTO `store_items` (`entry`, `realm`, `name`, `gold`, `silver`, `category_id`, `class`, `subclass`, `ItemLevel`, `Quality`, `InventoryType`, `displayid`, `icon`, `Flags`, `AllowableClass`, `description`) VALUES (:entry, :realm, :name, :gold, :silver, :category, :class, :subclass, :itemlevel, :quality, :invtype, :displayid, :icon, :flags, :allowable, :description)");
 $ok = $insert->execute(array(
     ':entry' => $entry,
     ':realm' => $realm,
     ':name' => $name,
     ':gold' => $gold,
     ':silver' => $silver,
+    ':category' => $categoryId,
     ':class' => $class,
     ':subclass' => $subclass,
     ':itemlevel' => $itemlevel,

@@ -107,6 +107,11 @@ class Template
 	{
 		$this->FooterJsFiles[$priority][] = array('file' => $file, 'remote' => $remote);
 	}
+
+	public function AddJS($file, $remote = false, $priority = RESOURCE_LOAD_PRIO_LOW)
+	{
+		$this->AddFooterJs($file, $remote, $priority);
+	}
 	
 	private function AssetUrl($file)
 	{

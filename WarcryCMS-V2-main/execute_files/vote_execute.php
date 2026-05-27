@@ -6,6 +6,15 @@ if (!defined('init_executes'))
 }
 
 $CORE->loggedInOrReturn();
+require_once $config['RootPath'].'/engine/helpers/account_modules.php';
+
+if (!warcry_vote_enabled())
+{
+    $ERRORS->NewInstance('vote');
+    $ERRORS->Add('This module is currently disabled.');
+    $ERRORS->Check('/index.php?page=account');
+}
+
 $CORE->load_CoreModule('coin.activity');
 
 function wc_vote_get_ip()

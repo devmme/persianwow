@@ -254,9 +254,91 @@ class server_Commands
         return $this->soap('.revive ' . $charName, $realmid);
     }
 
+    private function directTeleport($charName, $x, $y, $z, $mapId, $realmid)
+    {
+        $db = $this->realmDb($realmid);
+        $char = $this->getCharacter($charName, $realmid);
+        if (!$db || !$char) {
+            return 'Direct DB teleport failed: character or realm database was not found.';
+        }
+
+        $guid = (int)$char['guid'];
+        $x = (float)$x;
+        $y = (float)$y;
+        $z = (float)$z;
+        $mapId = (int)$mapId;
+
+        try {
+            $stmt = $db->prepare("UPDATE `characters` SET `position_x` = :x, `position_y` = :y, `position_z` = :z, `map` = :map WHERE `guid` = :guid LIMIT 1");
+            $ok = $stmt->execute(array(
+                ':x' => $x,
+                ':y' => $y,
+                ':z' => $z,
+                ':map' => $mapId,
+                ':guid' => $guid,
+            ));
+            if (!$ok) {
+                return 'Direct DB teleport failed: database update was rejected.';
+            }
+
+            $verify = $db->prepare("SELECT `position_x`, `position_y`, `position_z`, `map` FROM `characters` WHERE `guid` = :guid LIMIT 1");
+            $verify->execute(array(':guid' => $guid));
+            $row = $verify->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                return 'Direct DB teleport failed: could not verify the new position.';
+            }
+
+            $matched = ((int)$row['map'] === $mapId
+                && abs((float)$row['position_x'] - $x) < 0.50
+                && abs((float)$row['position_y'] - $y) < 0.50
+                && abs((float)$row['position_z'] - $z) < 0.50);
+
+            if ($matched) {
+                $this->logDeliveryError('DIRECT DB TELEPORT OK', $charName . ' map=' . $mapId . ' online=' . (int)$char['online']);
+                return true;
+            }
+
+            return 'Direct DB teleport failed: coordinates were not saved correctly.';
+        } catch (Throwable $e) {
+            $this->logDeliveryError('DIRECT DB TELEPORT FAILED', $e->getMessage());
+            return 'Direct DB teleport failed: ' . $e->getMessage();
+        }
+    }
+
     public function Teleport($charName, $x, $y, $z, $mapId, $realmid)
     {
-        return $this->soap('.pteleport ' . $charName . ' ' . $x . ' ' . $y . ' ' . $z . ' ' . $mapId, $realmid);
+        $mapId = (int)$mapId;
+        $x = (float)$x;
+        $y = (float)$y;
+        $z = (float)$z;
+        $lastError = 'Unknown SOAP error';
+
+        $commands = array(
+            '.pteleport ' . $charName . ' ' . $x . ' ' . $y . ' ' . $z . ' ' . $mapId,
+            '.teleport ' . $charName . ' ' . $x . ' ' . $y . ' ' . $z . ' ' . $mapId,
+            '.tele name ' . $charName . ' ' . $x . ' ' . $y . ' ' . $z,
+        );
+
+        foreach ($commands as $command) {
+            $result = $this->soap($command, $realmid);
+            if ($result === true) {
+                return true;
+            }
+            if (is_string($result) && $result !== '') {
+                $lastError = $result;
+            }
+        }
+
+        $fallback = $this->directTeleport($charName, $x, $y, $z, $mapId, $realmid);
+        if ($fallback === true) {
+            return true;
+        }
+
+        if (is_string($fallback) && $fallback !== '') {
+            return $lastError . ' | ' . $fallback;
+        }
+
+        return $lastError;
     }
 
     public function RefundItem($entry, $charName, $realymid)

@@ -3,6 +3,7 @@ if (!defined('init_pages')) { header('HTTP/1.0 404 not found'); exit; }
 
 require_once $config['RootPath'].'/engine/helpers/account_modules.php';
 require_once $config['RootPath'].'/engine/helpers/lottery.php';
+require_once $config['RootPath'].'/engine/helpers/boosts_pricing.php';
 warcry_lottery_ensure_tables();
 
 function ham($v){ return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
@@ -12,6 +13,18 @@ if ($error = $ERRORS->DoPrint('account_modules')) { echo $error; }
 
 $d = warcry_account_modules_defaults();
 foreach ($d as $k => $v) { $d[$k] = warcry_account_module_get($k, $v); }
+
+$BoostsCatalog = new BoostsData();
+$boostDurationOptions = warcry_boosts_pricing_durations();
+$boostPricingValues = array();
+foreach (array_keys($BoostsCatalog->data) as $boostId) {
+    foreach ($boostDurationOptions as $durationId => $days) {
+        $boostPricingValues[$boostId][$durationId] = array(
+            'gold' => warcry_boosts_pricing_get($boostId, $durationId, CURRENCY_GOLD),
+            'silver' => warcry_boosts_pricing_get($boostId, $durationId, CURRENCY_SILVER),
+        );
+    }
+}
 
 $allowed_categories = array('shop', 'lottery', 'level-rewards', 'character-services', 'account-services', 'misc');
 $category = isset($_GET['cat']) ? strtolower(trim($_GET['cat'])) : 'shop';
@@ -41,12 +54,12 @@ $tabs = array(
     'account-services' => array(
         'label' => 'Account Services',
         'icon'  => '👤',
-        'desc'  => 'Account related modules reserved for future services.'
+        'desc'  => 'Teleporter cost, account boosts and other account tools.'
     ),
     'misc' => array(
         'label' => 'Misc',
         'icon'  => '⚙️',
-        'desc'  => 'Other modules and future settings.'
+        'desc'  => 'Site-wide modules such as forums and other global toggles.'
     )
 );
 ?>
@@ -175,6 +188,49 @@ $tabs = array(
                 border: 1px dashed rgba(255,255,255,0.16);
                 color: #cfcfcf;
             }
+            .warcry-boost-pricing-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+                gap: 14px;
+                margin-top: 12px;
+            }
+            .warcry-boost-pricing-card {
+                padding: 14px;
+                border-radius: 10px;
+                background: rgba(0,0,0,0.20);
+                border: 1px solid rgba(255,255,255,0.075);
+            }
+            .warcry-boost-pricing-card h4 {
+                margin: 0 0 12px 0;
+                padding-bottom: 9px;
+                border-bottom: 1px solid rgba(218,170,85,0.35);
+                color: #fff;
+            }
+            .warcry-boost-pricing-row {
+                display: grid;
+                grid-template-columns: 70px 1fr 1fr;
+                gap: 10px;
+                align-items: center;
+                margin-bottom: 10px;
+            }
+            .warcry-boost-pricing-row span {
+                font-size: 12px;
+                opacity: .85;
+            }
+            .warcry-boost-pricing-row input {
+                width: 100% !important;
+                box-sizing: border-box;
+            }
+            .warcry-boost-pricing-head {
+                display: grid;
+                grid-template-columns: 70px 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 8px;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                opacity: .65;
+            }
         </style>
 
         <div class="admin-card">
@@ -231,6 +287,19 @@ $tabs = array(
                         </section>
                     </div>
 
+                    <div class="warcry-module-card">
+                        <h3>Item Refund</h3>
+                        <section>
+                            <label>Enabled</label>
+                            <div class="field-inline">
+                                <select name="items_refund_enabled">
+                                    <option value="1"<?php echo $d['items_refund_enabled']=='1'?' selected':''; ?>>Enabled</option>
+                                    <option value="0"<?php echo $d['items_refund_enabled']=='0'?' selected':''; ?>>Disabled</option>
+                                </select>
+                            </div>
+                        </section>
+                        <div class="notice">When disabled, the refund page is hidden from the account panel and store purchases are no longer tracked as refundable.</div>
+                    </div>
 
                 <?php elseif ($category === 'lottery'): ?>
                     <div class="warcry-module-card">
@@ -408,12 +477,105 @@ $tabs = array(
                         </section>
                     </div>
                 <?php elseif ($category === 'account-services'): ?>
-                    <div class="warcry-empty-category">
-                        No account service module yet. This category is ready for future modules like rename account, unstuck, VIP upgrades or account tools.
+                    <div class="warcry-module-card">
+                        <h3>Vote for Us</h3>
+                        <section>
+                            <label>Enabled</label>
+                            <div class="field-inline">
+                                <select name="vote_enabled">
+                                    <option value="1"<?php echo $d['vote_enabled']=='1'?' selected':''; ?>>Enabled</option>
+                                    <option value="0"<?php echo $d['vote_enabled']=='0'?' selected':''; ?>>Disabled</option>
+                                </select>
+                            </div>
+                        </section>
+                        <section>
+                            <label>Title</label>
+                            <div class="field-stack"><input type="text" name="vote_title" value="<?php echo ham($d['vote_title']); ?>"></div>
+                        </section>
+                        <section>
+                            <label>Description</label>
+                            <div class="field-stack"><textarea name="vote_description" rows="3"><?php echo ham($d['vote_description']); ?></textarea></div>
+                        </section>
+                        <div class="notice">When disabled, the vote page, account menu tile, and top bar vote link are hidden. Manage individual voting sites in Admin → Top Vote.</div>
+                    </div>
+
+                    <div class="warcry-module-card">
+                        <h3>Change E-mail Address</h3>
+                        <section>
+                            <label>Enabled</label>
+                            <div class="field-inline">
+                                <select name="changemail_enabled">
+                                    <option value="1"<?php echo $d['changemail_enabled']=='1'?' selected':''; ?>>Enabled</option>
+                                    <option value="0"<?php echo $d['changemail_enabled']=='0'?' selected':''; ?>>Disabled</option>
+                                </select>
+                            </div>
+                        </section>
+                        <section>
+                            <label>Title</label>
+                            <div class="field-stack"><input type="text" name="changemail_title" value="<?php echo ham($d['changemail_title']); ?>"></div>
+                        </section>
+                        <section>
+                            <label>Description</label>
+                            <div class="field-stack"><textarea name="changemail_description" rows="3"><?php echo ham($d['changemail_description']); ?></textarea></div>
+                        </section>
+                        <section>
+                            <label>Price</label>
+                            <div class="field-inline"><input type="text" name="changemail_price" value="<?php echo ham($d['changemail_price']); ?>"> <span class="badge">Gold Coins</span></div>
+                        </section>
+                    </div>
+
+                    <div class="warcry-module-card">
+                        <h3>Teleporter</h3>
+                        <section>
+                            <label>Title</label>
+                            <div class="field-stack"><input type="text" name="teleporter_title" value="<?php echo ham($d['teleporter_title']); ?>"></div>
+                        </section>
+                        <section>
+                            <label>Description</label>
+                            <div class="field-stack"><textarea name="teleporter_description" rows="3"><?php echo ham($d['teleporter_description']); ?></textarea></div>
+                        </section>
+                        <section>
+                            <label>Price per teleport</label>
+                            <div class="field-inline"><input type="text" name="teleporter_price" value="<?php echo ham($d['teleporter_price']); ?>"> <span class="badge">Silver Coins</span></div>
+                        </section>
+                    </div>
+
+                    <div class="warcry-module-card">
+                        <h3>Account Boosts Pricing</h3>
+                        <div class="notice">Set Gold and Silver coin prices for each boost and duration. Leave defaults from configuration/boosts.php until you save custom values here.</div>
+                        <div class="warcry-boost-pricing-grid">
+                            <?php foreach ($BoostsCatalog->data as $boostId => $boostData): ?>
+                                <div class="warcry-boost-pricing-card">
+                                    <h4><?php echo ham($boostData['name']); ?></h4>
+                                    <div class="warcry-boost-pricing-head">
+                                        <span>Days</span>
+                                        <span>Gold</span>
+                                        <span>Silver</span>
+                                    </div>
+                                    <?php foreach ($boostDurationOptions as $durationId => $days): ?>
+                                        <div class="warcry-boost-pricing-row">
+                                            <span><?php echo (int)$days; ?> days</span>
+                                            <input type="text" name="boost_<?php echo (int)$boostId; ?>_d<?php echo (int)$durationId; ?>_gold" value="<?php echo (int)$boostPricingValues[$boostId][$durationId]['gold']; ?>" placeholder="Gold">
+                                            <input type="text" name="boost_<?php echo (int)$boostId; ?>_d<?php echo (int)$durationId; ?>_silver" value="<?php echo (int)$boostPricingValues[$boostId][$durationId]['silver']; ?>" placeholder="Silver">
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
                 <?php else: ?>
-                    <div class="warcry-empty-category">
-                        No misc module yet. This category is ready for future custom services.
+                    <div class="warcry-module-card">
+                        <h3>Forums</h3>
+                        <section>
+                            <label>Enabled</label>
+                            <div class="field-inline">
+                                <select name="forums_enabled">
+                                    <option value="1"<?php echo $d['forums_enabled']=='1'?' selected':''; ?>>Enabled</option>
+                                    <option value="0"<?php echo $d['forums_enabled']=='0'?' selected':''; ?>>Disabled</option>
+                                </select>
+                            </div>
+                        </section>
+                        <div class="notice">When disabled, forum pages, search, navigation links, and sidebar forum banners are hidden. Forum posting is blocked.</div>
                     </div>
                 <?php endif; ?>
 

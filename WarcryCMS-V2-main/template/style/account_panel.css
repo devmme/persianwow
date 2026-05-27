@@ -196,32 +196,110 @@
 	
 	
 	#accoun_panel_menu li#boost {
-		width:570px; height:60px;
+		width:570px;
+		height:auto;
 		margin:30px 0 55px 0;
 		padding:0;
-		background: none;
-		box-shadow: none;
+		background:none;
+		box-shadow:none;
 		}
 		#accoun_panel_menu li#boost a {
-		display:block;
-		width:570px; height:60px;
-		background-image:url(images/misc/bost_banner.jpg);
-		background-position: 0 0;
-		border-radius:4px;
+		display:flex;
+		align-items:center;
+		gap:16px;
+		width:570px;
+		min-height:72px;
+		padding:12px 16px 12px 14px;
+		position:relative;
 		overflow:hidden;
-		box-shadow:0 0 8px rgba(0,0,0,.4), 0 1px 1px rgba(0,0,0,.2);
+		border-radius:12px;
+		border:1px solid #6b4428;
+		background:
+			radial-gradient(ellipse 120% 180% at 0% 50%, rgba(196,122,62,.22) 0%, transparent 55%),
+			linear-gradient(135deg, #3d2818 0%, #241912 42%, #16110e 100%);
+		box-shadow:
+			inset 0 0 0 1px rgba(255,220,170,.06),
+			inset 0 -10px 24px rgba(0,0,0,.35),
+			0 8px 24px rgba(0,0,0,.45);
+		text-decoration:none;
+		transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+		font-family:Vazirmatn, Tahoma, Arial, sans-serif;
 		}
-		#accoun_panel_menu li#boost a p {
-			position:absolute;
-			top:0; left:0;
-			display:block;
-			width:570px; height:60px;
-			background-image:url(images/misc/bost_banner.jpg);
-			background-position: 0 -60px;
-			opacity:0;
-			transition:all 500ms; -moz-transition:all 500ms; -webkit-transition:all 500ms; -o-transition:all 500ms;
-			}
-		#accoun_panel_menu li#boost a:hover p { opacity:1;}
+		#accoun_panel_menu li#boost a:hover {
+		transform:translateY(-2px);
+		border-color:#9a5528;
+		box-shadow:
+			inset 0 0 0 1px rgba(255,220,170,.1),
+			inset 0 -8px 20px rgba(196,122,62,.12),
+			0 12px 32px rgba(0,0,0,.5),
+			0 0 22px rgba(233,172,53,.35);
+		}
+		#accoun_panel_menu li#boost .wc-account-boost__content {
+		flex:1 1 auto;
+		min-width:0;
+		display:flex;
+		flex-direction:column;
+		align-items:flex-start;
+		gap:3px;
+		text-align:right;
+		}
+		#accoun_panel_menu li#boost .wc-account-boost__title {
+		display:block;
+		font-size:17px;
+		font-weight:800;
+		line-height:1.25;
+		color:#e9ac35;
+		text-shadow:0 1px 0 rgba(0,0,0,.85), 0 0 18px rgba(233,172,53,.35);
+		}
+		#accoun_panel_menu li#boost .wc-account-boost__sub {
+		display:block;
+		font-size:12px;
+		font-weight:500;
+		line-height:1.45;
+		color:#b8aa96;
+		}
+		#accoun_panel_menu li#boost a:hover .wc-account-boost__title { color:#f5c84a; }
+		#accoun_panel_menu li#boost .wc-account-boost__visual {
+		flex:0 0 56px;
+		width:56px;
+		height:56px;
+		position:relative;
+		display:flex;
+		align-items:center;
+		justify-content:center;
+		border-radius:10px;
+		background:
+			radial-gradient(circle at 35% 30%, rgba(255,210,140,.18) 0%, transparent 45%),
+			linear-gradient(160deg, rgba(122,66,30,.85) 0%, rgba(61,42,24,.95) 100%);
+		border:1px solid rgba(154,85,40,.65);
+		box-shadow:inset 0 1px 0 rgba(255,220,170,.12), 0 4px 14px rgba(0,0,0,.45);
+		}
+		#accoun_panel_menu li#boost .wc-account-boost__glow {
+		position:absolute;
+		inset:-8px;
+		border-radius:50%;
+		background:radial-gradient(circle, rgba(233,172,53,.35) 0%, transparent 70%);
+		opacity:.65;
+		}
+		#accoun_panel_menu li#boost .wc-account-boost__icon {
+		position:relative;
+		z-index:1;
+		width:34px;
+		height:34px;
+		background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M16 4l3.2 9.8H29l-8 5.8 3.1 9.6L16 23.4 7.9 29.2 11 19.6 3 13.8h9.8L16 4z' fill='%23e9ac35' stroke='%23f5d88a' stroke-width='0.8'/%3E%3Cpath d='M16 10v12M12 18h8' stroke='%23fff3c4' stroke-width='1.4' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E") center/contain no-repeat;
+		filter:drop-shadow(0 2px 6px rgba(0,0,0,.65));
+		}
+		#accoun_panel_menu li#boost .wc-account-boost__arrow {
+		flex:0 0 22px;
+		width:22px;
+		height:22px;
+		opacity:.75;
+		background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M15 6l-6 6 6 6' stroke='%23e9ac35' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+		}
+		#accoun_panel_menu li#boost a:hover .wc-account-boost__arrow {
+		opacity:1;
+		transform:translateX(-3px);
+		}
 	
 /* Account Quick Menu */
 .quick_acc_menu {

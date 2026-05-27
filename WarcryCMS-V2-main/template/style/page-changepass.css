@@ -1,0 +1,420 @@
+/**
+ * Modern change password page — card layout, password fields, RTL-friendly
+ */
+
+.warcry-modern .wc-page-changepass {
+	width: 100%;
+	max-width: 920px;
+	margin: 0 auto;
+	padding: 24px 16px 48px;
+	box-sizing: border-box;
+	font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+}
+
+html[dir="rtl"] .warcry-modern .wc-page-changepass,
+html.locale-fa .warcry-modern .wc-page-changepass,
+body.locale-fa.warcry-modern .wc-page-changepass {
+	direction: rtl;
+}
+
+.warcry-modern .content_holder:has(.wc-page-changepass) {
+	width: 100% !important;
+	max-width: none !important;
+	padding: 0 !important;
+	background: transparent !important;
+}
+
+.wc-changepass-intro {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 20px;
+	margin: 0 0 20px;
+	padding: 14px 4px 16px;
+	min-height: 52px;
+	box-sizing: border-box;
+}
+
+.wc-changepass-intro__title {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 700;
+	color: #e9ac35;
+	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.wc-changepass-intro__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 16px;
+	line-height: 1.4;
+	border-radius: 8px;
+	border: 1px solid #5c5345;
+	background: rgba(0, 0, 0, 0.25);
+	color: #c8baa0;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.wc-changepass-intro__back:hover {
+	border-color: #9a7b3c;
+	color: #f2bd4b;
+	background: rgba(233, 172, 53, 0.08);
+}
+
+.wc-changepass-alerts {
+	margin-bottom: 16px;
+}
+
+.wc-changepass-alerts .alert-box,
+.wc-changepass-alerts .success-box {
+	font-family: inherit;
+	font-size: 14px;
+	border-radius: 8px;
+}
+
+.wc-changepass-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 260px;
+	gap: 20px;
+	align-items: start;
+}
+
+@media (max-width: 800px) {
+	.wc-changepass-layout {
+		grid-template-columns: 1fr;
+	}
+}
+
+.wc-changepass-card {
+	background:
+		linear-gradient(135deg, rgba(233, 172, 53, 0.06) 0%, transparent 40%),
+		linear-gradient(180deg, #252220 0%, #141312 100%);
+	border: 1px solid #4a4438;
+	border-radius: 12px;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 230, 170, 0.06),
+		0 10px 28px rgba(0, 0, 0, 0.45);
+	overflow: hidden;
+}
+
+.wc-changepass-card__head {
+	padding: 20px 22px 16px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.wc-changepass-card__head h2 {
+	margin: 0 0 8px;
+	font-size: 20px;
+	font-weight: 700;
+	color: #e8dcc8;
+}
+
+.wc-changepass-card__head p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.55;
+	color: #9a9080;
+}
+
+.wc-changepass-callouts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 10px;
+	padding: 16px 22px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.wc-changepass-callout {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 255, 255, 0.06);
+	background: rgba(0, 0, 0, 0.2);
+}
+
+.wc-changepass-callout__icon {
+	flex: 0 0 28px;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.wc-changepass-callout--info .wc-changepass-callout__icon {
+	background: rgba(200, 120, 40, 0.2);
+	color: #e9ac35;
+	border: 1px solid rgba(233, 172, 53, 0.35);
+}
+
+.wc-changepass-callout--secure .wc-changepass-callout__icon {
+	background: rgba(60, 100, 160, 0.2);
+	color: #8ab4e8;
+	border: 1px solid rgba(100, 150, 220, 0.35);
+}
+
+.wc-changepass-callout__text strong {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #d8ccb8;
+}
+
+.wc-changepass-callout__text span {
+	display: block;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #8a8274;
+}
+
+.wc-changepass-card__body {
+	padding: 22px;
+}
+
+.wc-changepass-form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.wc-changepass-form__group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.wc-changepass-form__group label {
+	font-size: 13px;
+	font-weight: 700;
+	color: #c8baa0;
+}
+
+.wc-changepass-field {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	max-width: 420px;
+}
+
+.wc-changepass-field input[type="password"],
+.wc-changepass-field input[type="text"] {
+	flex: 1;
+	width: 100%;
+	padding: 12px 44px 12px 14px;
+	border-radius: 8px;
+	border: 1px solid #5c5345;
+	background: #1a1814;
+	color: #e8e0d0;
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 1.5;
+	box-sizing: border-box;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html[dir="rtl"] .wc-changepass-field input[type="password"],
+html[dir="rtl"] .wc-changepass-field input[type="text"],
+html.locale-fa .wc-changepass-field input[type="password"],
+html.locale-fa .wc-changepass-field input[type="text"],
+body.locale-fa .wc-changepass-field input[type="password"],
+body.locale-fa .wc-changepass-field input[type="text"] {
+	padding: 12px 14px 12px 44px;
+}
+
+.wc-changepass-field input:focus {
+	outline: none;
+	border-color: #9a7b3c;
+	box-shadow: 0 0 0 3px rgba(233, 172, 53, 0.15);
+}
+
+.wc-changepass-field input::placeholder {
+	color: #6a6258;
+}
+
+.wc-changepass-field input.is-invalid {
+	border-color: #a04040;
+	box-shadow: 0 0 0 3px rgba(160, 64, 64, 0.15);
+}
+
+.wc-changepass-field input.is-valid {
+	border-color: #4a8058;
+	box-shadow: 0 0 0 3px rgba(74, 128, 88, 0.12);
+}
+
+.wc-changepass-field__toggle {
+	position: absolute;
+	top: 50%;
+	right: 6px;
+	transform: translateY(-50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: #9a9080;
+	cursor: pointer;
+	transition: color 0.15s ease, background 0.15s ease;
+}
+
+html[dir="rtl"] .wc-changepass-field__toggle,
+html.locale-fa .wc-changepass-field__toggle,
+body.locale-fa .wc-changepass-field__toggle {
+	right: auto;
+	left: 6px;
+}
+
+.wc-changepass-field__toggle:hover {
+	color: #e9ac35;
+	background: rgba(233, 172, 53, 0.08);
+}
+
+.wc-changepass-field__toggle-show,
+.wc-changepass-field__toggle-hide {
+	display: block;
+	width: 18px;
+	height: 18px;
+	background: center/contain no-repeat;
+}
+
+.wc-changepass-field__toggle-show {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z' stroke='%239a9080' stroke-width='1.8'/%3E%3Ccircle cx='12' cy='12' r='3' stroke='%239a9080' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+
+.wc-changepass-field__toggle.is-visible .wc-changepass-field__toggle-show {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M3 3l18 18M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-4.4M6.7 6.7C4.6 8.1 3 10 3 10s3.5 7 10 7c1.5 0 2.9-.3 4.1-.8M17.9 17.9C19.9 16.5 21 14.5 21 14.5s-1.5-3-4.5-5.5' stroke='%239a9080' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.wc-changepass-form__hint {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #7a7268;
+}
+
+.wc-changepass-form__match {
+	margin: 0;
+	min-height: 18px;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #7a7268;
+}
+
+.wc-changepass-form__match.is-match {
+	color: #7dd4a0;
+}
+
+.wc-changepass-form__match.is-mismatch {
+	color: #e08080;
+}
+
+.wc-changepass-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px 24px;
+	padding-top: 8px;
+	margin-top: 4px;
+	border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.wc-changepass-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 180px;
+	padding: 14px 28px;
+	border: none;
+	border-radius: 8px;
+	background: linear-gradient(180deg, #d4a63a 0%, #9a7020 100%);
+	color: #1a1408;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	box-shadow:
+		0 2px 0 #5c4510,
+		0 6px 16px rgba(0, 0, 0, 0.35);
+	transition: filter 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.wc-changepass-btn:hover:not(:disabled) {
+	filter: brightness(1.08);
+}
+
+.wc-changepass-btn:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+.wc-changepass-btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+	filter: grayscale(0.3);
+}
+
+.wc-changepass-submit-hint {
+	margin: 0;
+	flex: 1;
+	min-width: 180px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #7a7268;
+}
+
+.wc-changepass-aside {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.wc-changepass-side-card {
+	padding: 18px 20px;
+	border-radius: 12px;
+	border: 1px solid #4a4438;
+	background: linear-gradient(180deg, #1e1c1a 0%, #141312 100%);
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.wc-changepass-side-card h3 {
+	margin: 0 0 12px;
+	font-size: 14px;
+	font-weight: 700;
+	color: #e9ac35;
+}
+
+.wc-changepass-steps {
+	margin: 0;
+	padding: 0 0 0 18px;
+	font-size: 12px;
+	line-height: 1.55;
+	color: #9a9080;
+}
+
+html[dir="rtl"] .wc-changepass-steps,
+html.locale-fa .wc-changepass-steps,
+body.locale-fa .wc-changepass-steps {
+	padding: 0 18px 0 0;
+}
+
+.wc-changepass-steps li {
+	margin-bottom: 8px;
+}
+
+.wc-changepass-steps li:last-child {
+	margin-bottom: 0;
+}
